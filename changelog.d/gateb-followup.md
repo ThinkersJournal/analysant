@@ -1,0 +1,1 @@
+- Gate B drift report: follow-up note (readings are dated, the 2026-12-02 re-measure was not done). `HANDOFF.md`, a working note, is no longer tracked. No code change.

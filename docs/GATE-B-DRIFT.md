@@ -100,3 +100,12 @@ TRUE definition (CireSnave 2026-11-24, board 499, verbatim): *"Wouldn't finished
 - **Under the strict reading (the document was wrong): 21 of 36 = 58%. The 80% bar is not met.** This is a narrower question, not the one CireSnave asked.
 - Owner-shown change so far: 10 of 36. Recall is not measured.
 - Shipped as a report to the owning lanes, never a gate. Re-measure 2026-12-02: of the 32 agreed rows, how many documents actually changed.
+
+## Follow-up (written 2026-12-05): the 2026-12-02 re-measure was not done
+
+- The readings above are dated: owner answers of 2026-11-24/25, and the owner-shown change count as of 2026-12-01. They describe those dates, not the repositories now.
+- The re-measure planned for 2026-12-02 was not done: the per-row lists existed only in messages and were lost. No fresh round is run (PM ruling).
+- Some owners resent partial row lists on 2026-12-05. They are relayed, not verified against the repositories, and change no figure above.
+- Process rule from this: per-row lists are kept in a file when they are sent, never only in chat.
+
+— lane: analysant
