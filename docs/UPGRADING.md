@@ -12,4 +12,4 @@ Pre-1.0: the second number is the major. Every 0.n minor release may change `ana
 - **Contradiction lens.** Retired; its options stay but are off by default and unsupported.
 
 ## Minimum Rust
-0.3.6 and later: 1.88 (a dependency, `semanticant-core` 0.1.2, requires it). Earlier 0.3.x: 1.85.
+The release after 0.3.7 and later: 1.88 (a dependency, `semanticant-core` 0.1.2, requires it). 0.3.7 and earlier: 1.85.
