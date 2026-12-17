@@ -178,22 +178,21 @@ impl Walker<'_> {
         for a in attrs {
             let Some(name) = a.path().get_ident().map(ToString::to_string) else {
                 // A path attribute such as `tokio::test`: its last segment names it.
-                if let Some(last) = a.path().segments.last() {
-                    if pack.is_test_attribute(&last.ident.to_string()) {
-                        return Context::Test;
-                    }
+                if let Some(last) = a.path().segments.last()
+                    && pack.is_test_attribute(&last.ident.to_string())
+                {
+                    return Context::Test;
                 }
                 continue;
             };
             if pack.is_test_attribute(&name) {
                 return Context::Test;
             }
-            if pack.is_cfg_attribute(&name) {
-                if let Meta::List(list) = &a.meta {
-                    if !holds_in_production(pack, list.tokens.clone()) {
-                        return Context::Test;
-                    }
-                }
+            if pack.is_cfg_attribute(&name)
+                && let Meta::List(list) = &a.meta
+                && !holds_in_production(pack, list.tokens.clone())
+            {
+                return Context::Test;
             }
         }
         Context::Production

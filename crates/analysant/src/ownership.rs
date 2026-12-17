@@ -66,12 +66,11 @@ pub fn owner_for(
     path: &str,
     text: &str,
 ) -> Option<usize> {
-    if let Some(title) = first_title(format, text) {
-        if let Some(n) = title_row(pack, config, &title) {
-            if plan.iter().any(|l| row_number(config, l) == Some(n)) {
-                return Some(n);
-            }
-        }
+    if let Some(title) = first_title(format, text)
+        && let Some(n) = title_row(pack, config, &title)
+        && plan.iter().any(|l| row_number(config, l) == Some(n))
+    {
+        return Some(n);
     }
     let needle = format!("{}{path}", config.citation_prefix);
     let mut current: Option<usize> = None;
@@ -80,10 +79,10 @@ pub fn owner_for(
         if let Some(n) = row_number(config, line) {
             current = Some(n);
         }
-        if line.contains(&needle) {
-            if let Some(n) = current {
-                best = Some(best.map_or(n, |b: usize| b.min(n)));
-            }
+        if line.contains(&needle)
+            && let Some(n) = current
+        {
+            best = Some(best.map_or(n, |b: usize| b.min(n)));
         }
     }
     best
@@ -107,12 +106,12 @@ fn title_row(pack: &dyn LanguagePack, config: &OwnershipConfig, title: &str) -> 
             if let Some(n) = tokens.get(i + 1).and_then(|next| next.norm.parse().ok()) {
                 return Some(n);
             }
-        } else if let Some(rest) = t.norm.strip_prefix(&word) {
-            if !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()) {
-                if let Ok(n) = rest.parse() {
-                    return Some(n);
-                }
-            }
+        } else if let Some(rest) = t.norm.strip_prefix(&word)
+            && !rest.is_empty()
+            && rest.bytes().all(|b| b.is_ascii_digit())
+            && let Ok(n) = rest.parse()
+        {
+            return Some(n);
         }
     }
     None

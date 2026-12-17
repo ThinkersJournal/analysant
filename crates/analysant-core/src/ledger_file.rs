@@ -393,13 +393,12 @@ pub fn parse(text: &str) -> Result<Vec<Event>, LedgerFileError> {
         | Event::Revised {
             text, text_hash: h, ..
         } = &ev
+            && *h != text_hash(text)
         {
-            if *h != text_hash(text) {
-                return Err(LedgerFileError::BadTextHash {
-                    line: n,
-                    id: ev.id().to_string(),
-                });
-            }
+            return Err(LedgerFileError::BadTextHash {
+                line: n,
+                id: ev.id().to_string(),
+            });
         }
         if ev.compute_id() != ev.id() {
             return Err(LedgerFileError::BadId {
@@ -479,10 +478,10 @@ pub struct MergedText {
 /// each file must otherwise be readable by [`parse`]. A file with no records contributes nothing.
 /// Same inputs in either order give byte-identical text.
 pub fn merge_text(a: &str, b: &str) -> Result<MergedText, LedgerFileError> {
-    if let (Some(va), Some(vb)) = (declared_version(a)?, declared_version(b)?) {
-        if va != vb {
-            return Err(LedgerFileError::VersionMismatch { a: va, b: vb });
-        }
+    if let (Some(va), Some(vb)) = (declared_version(a)?, declared_version(b)?)
+        && va != vb
+    {
+        return Err(LedgerFileError::VersionMismatch { a: va, b: vb });
     }
     let merged = merge(&parse(a)?, &parse(b)?)?;
     Ok(MergedText {
@@ -494,10 +493,10 @@ pub fn merge_text(a: &str, b: &str) -> Result<MergedText, LedgerFileError> {
 fn conflicts_of(events: &[Event]) -> Vec<Conflict> {
     let mut by_key: BTreeMap<(u128, u32), Vec<&Event>> = BTreeMap::new();
     for ev in events {
-        if matches!(ev, Event::Revised { .. }) {
-            if let Some(u) = ev.unit() {
-                by_key.entry((u.raw(), ev.revision())).or_default().push(ev);
-            }
+        if matches!(ev, Event::Revised { .. })
+            && let Some(u) = ev.unit()
+        {
+            by_key.entry((u.raw(), ev.revision())).or_default().push(ev);
         }
     }
     by_key
