@@ -2,7 +2,7 @@
 
 | Row | State | Blocker |
 |---|---|---|
-| Patent-number scrub of `reference/` (PR #13) | in the gate | none |
+| Reference corpus cleanup (PR #13) | merged | none |
 | Dependencies at latest, MSRV 1.88, coderipper pin 0.52.4, README/CHANGELOG/UPGRADING/metadata (next PR) | in progress | needs #13 merged first (one PR per window) |
 | Mutation run over `analysant-core` (`docs/MUTATION-RECORD.md`) | not started | none |
 | MSRV CI job (1.88) | not started | none |
