@@ -343,10 +343,10 @@ impl<'a> PragmaticLens<'a> {
         if self.is_descriptive_section(section) {
             return Verdict::new(Role::Description, "descriptive section");
         }
-        if self.config.fragment_rules {
-            if let Some(rule) = self.fragment_reason(text) {
-                return Verdict::new(Role::Description, rule);
-            }
+        if self.config.fragment_rules
+            && let Some(rule) = self.fragment_reason(text)
+        {
+            return Verdict::new(Role::Description, rule);
         }
         Verdict::new(Role::Name, "default: a short phrase is a name")
     }
@@ -549,22 +549,23 @@ pub fn has_date(lower: &str) -> bool {
 fn strip_leading_span(lower: &str) -> &str {
     let text = lower.trim_start();
     for (open, close) in [("**", "**"), ("`", "`")] {
-        if let Some(rest) = text.strip_prefix(open) {
-            if let Some(end) = rest.find(close) {
-                if rest[..end].trim_end().ends_with('.') {
-                    return text;
-                }
-                let after = rest[end + close.len()..].trim_start();
-                if after.starts_with(':') || after.starts_with('.') {
-                    return text;
-                }
-                if let Some(inner) = after.strip_prefix('(').map(str::trim_start) {
-                    if !inner.to_lowercase().starts_with("see ") && !inner.is_empty() {
-                        return text;
-                    }
-                }
-                return after;
+        if let Some(rest) = text.strip_prefix(open)
+            && let Some(end) = rest.find(close)
+        {
+            if rest[..end].trim_end().ends_with('.') {
+                return text;
             }
+            let after = rest[end + close.len()..].trim_start();
+            if after.starts_with(':') || after.starts_with('.') {
+                return text;
+            }
+            if let Some(inner) = after.strip_prefix('(').map(str::trim_start)
+                && !inner.to_lowercase().starts_with("see ")
+                && !inner.is_empty()
+            {
+                return text;
+            }
+            return after;
         }
     }
     text
@@ -576,32 +577,32 @@ fn strip_leading_span(lower: &str) -> &str {
 fn is_definition_head(text: &str) -> bool {
     let text = text.trim_start();
     for (open, close) in [("**", "**"), ("`", "`")] {
-        if let Some(rest) = text.strip_prefix(open) {
-            if let Some(end) = rest.find(close) {
-                if rest[..end].trim_end().ends_with('.')
-                    && !rest[end + close.len()..].trim().is_empty()
-                {
-                    return true;
-                }
-                let after = rest[end + close.len()..].trim_start();
-                if (after.starts_with(':') || after.starts_with('.')) && after.len() > 1 {
-                    return true;
-                }
-                if let Some(inner) = after
-                    .strip_prefix('(')
-                    .map(|s| s.trim_start().to_lowercase())
-                {
-                    if !inner.starts_with("see ") && !inner.is_empty() {
-                        return true;
-                    }
-                }
+        if let Some(rest) = text.strip_prefix(open)
+            && let Some(end) = rest.find(close)
+        {
+            if rest[..end].trim_end().ends_with('.') && !rest[end + close.len()..].trim().is_empty()
+            {
+                return true;
+            }
+            let after = rest[end + close.len()..].trim_start();
+            if (after.starts_with(':') || after.starts_with('.')) && after.len() > 1 {
+                return true;
+            }
+            if let Some(inner) = after
+                .strip_prefix('(')
+                .map(|s| s.trim_start().to_lowercase())
+                && !inner.starts_with("see ")
+                && !inner.is_empty()
+            {
+                return true;
             }
         }
     }
-    if let Some(first) = text.split_whitespace().next() {
-        if first.ends_with(':') && text.split_whitespace().count() > 1 {
-            return true;
-        }
+    if let Some(first) = text.split_whitespace().next()
+        && first.ends_with(':')
+        && text.split_whitespace().count() > 1
+    {
+        return true;
     }
     false
 }

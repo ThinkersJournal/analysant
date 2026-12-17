@@ -424,24 +424,24 @@ pub fn produce(root: &Path, opts: &Options) -> Result<Production, ProduceError> 
     .map_err(|e| ProduceError(e.to_string()))?;
     let statements = contradiction::statements(&corpus, &lens);
     let mut found = lens.find_contradictions(&statements, store.as_ref());
-    if config.contradiction_minimal_pair {
-        if let Some(live) = &live {
-            found.pairs.retain(|c| {
-                crate::round4::minimal_pair(
-                    &en,
-                    &c.negated.text,
-                    c.negated_by.as_deref(),
-                    &c.positive.text,
-                    |neg_side| {
-                        !live.is_closed_doc(if neg_side {
-                            &c.negated.file
-                        } else {
-                            &c.positive.file
-                        })
-                    },
-                )
-            });
-        }
+    if config.contradiction_minimal_pair
+        && let Some(live) = &live
+    {
+        found.pairs.retain(|c| {
+            crate::round4::minimal_pair(
+                &en,
+                &c.negated.text,
+                c.negated_by.as_deref(),
+                &c.positive.text,
+                |neg_side| {
+                    !live.is_closed_doc(if neg_side {
+                        &c.negated.file
+                    } else {
+                        &c.positive.file
+                    })
+                },
+            )
+        });
     }
     let contradiction_lens = contradiction::spec().id;
     for c in &found.pairs {

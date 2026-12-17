@@ -662,15 +662,15 @@ impl<'a> ContradictionLens<'a> {
                 if neg.file == pos.file {
                     continue;
                 }
-                if self.require_denied_token {
-                    if let Some(denied) = self.denied_token(neg) {
-                        let folded = self.pack.normalizer().fold_case(&pos.text);
-                        if !alnum_words(&folded)
-                            .iter()
-                            .any(|w| self.same_family(&denied, w))
-                        {
-                            continue;
-                        }
+                if self.require_denied_token
+                    && let Some(denied) = self.denied_token(neg)
+                {
+                    let folded = self.pack.normalizer().fold_case(&pos.text);
+                    if !alnum_words(&folded)
+                        .iter()
+                        .any(|w| self.same_family(&denied, w))
+                    {
+                        continue;
                     }
                 }
                 if self.strict && !self.strict_sides(neg, pos) {

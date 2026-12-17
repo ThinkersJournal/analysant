@@ -5,12 +5,30 @@ library per kind of analysis. Lexical and semantic analysis are the base; pragma
 deontic/modal, discourse/rhetorical, ontological and structural analysis are built on them. English and Rust are the first two
 languages, so text can be checked against code.
 
-**Status: design only. Nothing here is usable yet.** The first deliverable is a written spec (the claim model, the language-pack seam
-and the two base libraries), published here for review before any code is written.
+**Status (0.3.x, pre-1.0): usable for a narrow job, experimental beyond it.** What works today:
 
-Planned crates (names reserved on crates.io at 0.0.0): `analysant`, `analysant-core`, `analysant-lexical`, `analysant-semantic`,
-`analysant-pragmatic`, `analysant-epistemic`, `analysant-temporal`, `analysant-logical`, `analysant-deontic`,
-`analysant-discourse`, `analysant-ontological`, `analysant-structural`, and (added in slice 5) `analysant-rust`.
+- `analysant-core`: the claim model, the language-pack seam, Markdown and English adapters, content-derived unit ids, and the
+  `.analysant/ledger.jsonl` file format (read, merge, re-identify). A writing tool (EditAnt) is the ledger writer; its conformance kit is
+  `docs/LEDGER-WRITER-CONFORMANCE.md`.
+- `analysant`: the findings producer and the `analysant` command line. The one check that has a measured result is the narrow untasked
+  check, `[untasked] absent_artifact = true`. The contradiction lens is **retired** (board 496) and should not be enabled.
+- Gate B (precision measured by blind judges) is reported in `docs/GATE-B-REPORT.md` and `docs/GATE-B-DRIFT.md`. It is a report, not a gate.
+- The other lens crates (`-lexical`, `-semantic`, `-pragmatic`, `-logical`, `-rust`, ...) are libraries in progress; several are placeholders.
+  Their API may change in any 0.n minor release.
+
+Install and try it (from a git work tree; only `git ls-files` files are read):
+
+```text
+cargo install analysant
+analysant counts .                       # counts per lens and kind, no paths or text
+analysant findings . --plan ROADMAP.md   # one line per finding (tsv, or --format jsonl)
+analysant --help
+```
+
+Crates: `analysant`, `analysant-core`, `analysant-lexical`, `analysant-semantic`, `analysant-pragmatic`, `analysant-epistemic`,
+`analysant-temporal`, `analysant-logical`, `analysant-deontic`, `analysant-discourse`, `analysant-ontological`,
+`analysant-structural`, `analysant-rust`. The design is `docs/SPEC-STEP1.md`; changes are in `CHANGELOG.md`; moving between versions
+is `docs/UPGRADING.md`; planned work is `ROADMAP.md`. Minimum Rust 1.88.
 
 Licence: MIT OR Apache-2.0.
 
