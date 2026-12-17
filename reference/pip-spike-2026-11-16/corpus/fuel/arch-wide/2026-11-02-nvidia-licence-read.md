@@ -153,8 +153,8 @@ citing; the underlying documents were not read in full):
   1711.02213, v1 dated 6 Nov 2017: tensors share an exponent (granularity is the tensor, not the vector).
 - Jacob et al., "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference", arXiv
   1712.05877, submitted 15 Dec 2017: integer-only inference (scale granularity **UNREAD**).
-- US 10,579,334 B2, Lo and Chung (Microsoft), "Block floating point computations using shared exponents": filed
-  2018-05-08, published as US20190347072A1 on 2019-11-14, granted 2020-03-03: mantissas grouped with a shared
+- [number removed], Lo and Chung (Microsoft), "Block floating point computations using shared exponents": filed
+  2018-05-08, published as [number removed] on 2019-11-14, granted 2020-03-03: mantissas grouped with a shared
   exponent, dot products on the mantissas in integer arithmetic.
 - After the date line (listed so nobody cites them as earlier): VS-Quant, arXiv 2102.04503, submitted 8 Feb 2021;
   Microsoft Floating Point, NeurIPS 2020 (listed 2020-12-01, page **UNREAD**).
