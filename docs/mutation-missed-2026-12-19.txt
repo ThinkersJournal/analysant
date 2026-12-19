@@ -1,0 +1,129 @@
+# cargo-mutants missed, timeout, per mutant (analysant-core, 2026-12-19, origin/main 824600a)
+## missed
+crates/analysant-core/src/corpus.rs:44:9: replace Corpus::claims -> impl Iterator<Item =(&Document, &Claim)> with ::std::iter::empty()
+crates/analysant-core/src/corpus.rs:53:5: replace names_a_thing -> bool with true
+crates/analysant-core/src/corpus.rs:53:5: replace names_a_thing -> bool with false
+crates/analysant-core/src/corpus.rs:119:41: replace && with || in extract_document
+crates/analysant-core/src/corpus.rs:119:63: replace || with && in extract_document
+crates/analysant-core/src/corpus.rs:119:66: delete ! in extract_document
+crates/analysant-core/src/corpus.rs:164:5: replace extract_corpus -> Corpus with Default::default()
+crates/analysant-core/src/en.rs:88:9: replace <impl Normalizer for EnNormalizer>::is_leading_article -> bool with true
+crates/analysant-core/src/en.rs:201:24: replace > with >= in English::looks_like_name
+crates/analysant-core/src/en.rs:225:44: replace || with && in English::looks_like_identifier
+crates/analysant-core/src/en.rs:225:25: replace || with && in English::looks_like_identifier
+crates/analysant-core/src/en.rs:225:65: replace > with == in English::looks_like_identifier
+crates/analysant-core/src/en.rs:225:65: replace > with >= in English::looks_like_identifier
+crates/analysant-core/src/en.rs:238:9: replace English::head_of -> String with String::new()
+crates/analysant-core/src/en.rs:238:9: replace English::head_of -> String with "xyzzy".into()
+crates/analysant-core/src/en.rs:241:17: replace && with || in English::head_of
+crates/analysant-core/src/en.rs:240:48: replace >= with < in English::head_of
+crates/analysant-core/src/en.rs:241:20: delete ! in English::head_of
+crates/analysant-core/src/en.rs:336:35: replace - with / in <impl LanguagePack for English>::sentences
+crates/analysant-core/src/en.rs:370:37: replace >= with < in <impl LanguagePack for English>::extract
+crates/analysant-core/src/en.rs:378:17: replace && with || in <impl LanguagePack for English>::extract
+crates/analysant-core/src/finding.rs:21:9: replace FindingKind::label -> &str with ""
+crates/analysant-core/src/finding.rs:21:9: replace FindingKind::label -> &str with "xyzzy"
+crates/analysant-core/src/identity.rs:107:5: replace similarity_permille -> u32 with 0
+crates/analysant-core/src/identity.rs:107:5: replace similarity_permille -> u32 with 1
+crates/analysant-core/src/identity.rs:108:14: replace == with != in similarity_permille
+crates/analysant-core/src/identity.rs:111:39: replace / with % in similarity_permille
+crates/analysant-core/src/identity.rs:111:39: replace / with * in similarity_permille
+crates/analysant-core/src/identity.rs:111:32: replace * with + in similarity_permille
+crates/analysant-core/src/identity.rs:111:32: replace * with / in similarity_permille
+crates/analysant-core/src/identity.rs:185:30: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:196:30: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:196:25: replace == with != in reidentify
+crates/analysant-core/src/identity.rs:196:46: replace == with != in reidentify
+crates/analysant-core/src/identity.rs:201:38: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:201:19: delete ! in reidentify
+crates/analysant-core/src/identity.rs:201:41: delete ! in reidentify
+crates/analysant-core/src/identity.rs:223:59: delete ! in reidentify
+crates/analysant-core/src/identity.rs:224:67: delete ! in reidentify
+crates/analysant-core/src/identity.rs:225:23: replace == with != in reidentify
+crates/analysant-core/src/identity.rs:227:22: replace >= with < in reidentify
+crates/analysant-core/src/identity.rs:238:69: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:238:45: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:238:40: replace == with != in reidentify
+crates/analysant-core/src/identity.rs:238:57: replace || with && in reidentify
+crates/analysant-core/src/identity.rs:238:52: replace == with != in reidentify
+crates/analysant-core/src/identity.rs:238:63: replace == with != in reidentify
+crates/analysant-core/src/identity.rs:238:81: replace != with == in reidentify
+crates/analysant-core/src/identity.rs:252:49: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:252:44: replace != with == in reidentify
+crates/analysant-core/src/identity.rs:252:55: replace != with == in reidentify
+crates/analysant-core/src/identity.rs:277:58: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:277:41: delete ! in reidentify
+crates/analysant-core/src/identity.rs:277:61: delete ! in reidentify
+crates/analysant-core/src/identity.rs:313:77: replace + with - in reidentify
+crates/analysant-core/src/identity.rs:313:77: replace + with * in reidentify
+crates/analysant-core/src/identity.rs:327:18: replace += with *= in reidentify
+crates/analysant-core/src/identity.rs:367:5: replace ambiguity_findings -> Vec<Finding> with vec![]
+crates/analysant-core/src/identity.rs:375:50: replace && with || in ambiguity_findings
+crates/analysant-core/src/identity.rs:375:36: replace == with != in ambiguity_findings
+crates/analysant-core/src/identity.rs:375:53: delete ! in ambiguity_findings
+crates/analysant-core/src/ledger.rs:73:45: replace | with ^ in content_id
+crates/analysant-core/src/ledger.rs:113:9: replace Ledger::events -> &[LedgerEvent] with Vec::leak(Vec::new())
+crates/analysant-core/src/ledger_file.rs:267:9: replace <impl fmt::Display for LedgerFileError>::fmt -> fmt::Result with Ok(Default::default())
+crates/analysant-core/src/ledger_file.rs:348:5: replace declared_version -> Result<Option<u32>, LedgerFileError> with Ok(None)
+crates/analysant-core/src/ledger_file.rs:348:5: replace declared_version -> Result<Option<u32>, LedgerFileError> with Ok(Some(0))
+crates/analysant-core/src/ledger_file.rs:348:5: replace declared_version -> Result<Option<u32>, LedgerFileError> with Ok(Some(1))
+crates/analysant-core/src/ledger_file.rs:352:34: replace + with * in declared_version
+crates/analysant-core/src/ledger_file.rs:354:78: replace + with - in declared_version
+crates/analysant-core/src/ledger_file.rs:354:78: replace + with * in declared_version
+crates/analysant-core/src/ledger_file.rs:369:19: replace + with * in parse
+crates/analysant-core/src/ledger_file.rs:410:27: replace match guard *prev != ev with true in parse
+crates/analysant-core/src/ledger_file.rs:410:27: replace match guard *prev != ev with false in parse
+crates/analysant-core/src/ledger_file.rs:410:33: replace != with == in parse
+crates/analysant-core/src/ledger_file.rs:455:27: replace match guard prev != ev with false in merge
+crates/analysant-core/src/ledger_file.rs:494:5: replace conflicts_of -> Vec<Conflict> with vec![]
+crates/analysant-core/src/ledger_file.rs:508:21: delete match arm Event::Revised{text_hash, ..} in conflicts_of
+crates/analysant-core/src/ledger_file.rs:512:26: replace > with == in conflicts_of
+crates/analysant-core/src/ledger_file.rs:512:26: replace > with < in conflicts_of
+crates/analysant-core/src/ledger_file.rs:512:26: replace > with >= in conflicts_of
+crates/analysant-core/src/ledger_file.rs:618:5: replace read_file -> Result<Vec<Event>, LedgerFileError> with Ok(vec![])
+crates/analysant-core/src/ledger_file.rs:620:19: replace match guard e.kind() == std::io::ErrorKind::NotFound with true in read_file
+crates/analysant-core/src/ledger_file.rs:620:19: replace match guard e.kind() == std::io::ErrorKind::NotFound with false in read_file
+crates/analysant-core/src/ledger_file.rs:620:28: replace == with != in read_file
+crates/analysant-core/src/ledger_file.rs:627:5: replace write_file -> Result<(), LedgerFileError> with Ok(())
+crates/analysant-core/src/markdown.rs:35:20: replace > with >= in <impl FormatAdapter for Markdown>::blocks
+crates/analysant-core/src/markdown.rs:36:34: replace - with / in <impl FormatAdapter for Markdown>::blocks
+crates/analysant-core/src/markdown.rs:66:44: replace + with - in <impl FormatAdapter for Markdown>::blocks
+crates/analysant-core/src/markdown.rs:66:44: replace + with * in <impl FormatAdapter for Markdown>::blocks
+crates/analysant-core/src/markdown.rs:156:34: delete ! in parse_heading
+crates/analysant-core/src/markdown.rs:175:15: replace > with == in parse_list_item
+crates/analysant-core/src/markdown.rs:175:15: replace > with < in parse_list_item
+crates/analysant-core/src/markdown.rs:175:15: replace > with >= in parse_list_item
+crates/analysant-core/src/markdown.rs:187:61: replace || with && in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:187:34: replace || with && in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:187:78: replace < with == in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:187:78: replace < with <= in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:190:43: replace - with / in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:192:25: replace || with && in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:201:61: replace || with && in is_table_separator
+crates/analysant-core/src/markdown.rs:201:34: replace || with && in is_table_separator
+crates/analysant-core/src/markdown.rs:201:78: replace < with == in is_table_separator
+crates/analysant-core/src/markdown.rs:201:78: replace < with <= in is_table_separator
+crates/analysant-core/src/markdown.rs:204:43: replace - with / in is_table_separator
+crates/analysant-core/src/markdown.rs:209:9: replace && with || in is_table_separator
+crates/analysant-core/src/markdown.rs:221:37: replace + with - in extract_spans
+crates/analysant-core/src/markdown.rs:221:37: replace + with * in extract_spans
+crates/analysant-core/src/model.rs:35:26: replace | with ^ in UnitId::parse
+crates/analysant-core/src/model.rs:120:9: replace <impl fmt::Display for ClaimRef>::fmt -> fmt::Result with Ok(Default::default())
+crates/analysant-core/src/pack.rs:80:9: replace NormalForm::is_empty -> bool with true
+crates/analysant-core/src/pack.rs:80:9: replace NormalForm::is_empty -> bool with false
+crates/analysant-core/src/pack.rs:110:9: replace <impl std::fmt::Display for TableError>::fmt -> std::fmt::Result with Ok(Default::default())
+crates/analysant-core/src/pack.rs:128:67: replace && with || in LexiconSet::add_lexicon
+crates/analysant-core/src/pack.rs:146:27: replace + with - in LexiconSet::add_params
+crates/analysant-core/src/pack.rs:146:27: replace + with * in LexiconSet::add_params
+crates/analysant-core/src/pack.rs:167:9: replace LexiconSet::has_lexicon -> bool with true
+crates/analysant-core/src/pack.rs:167:9: replace LexiconSet::has_lexicon -> bool with false
+crates/analysant-core/src/pack.rs:176:9: replace LexiconSet::lexicon_names -> impl Iterator<Item =&str> with ::std::iter::empty()
+crates/analysant-core/src/pack.rs:176:9: replace LexiconSet::lexicon_names -> impl Iterator<Item =&str> with ::std::iter::once("")
+crates/analysant-core/src/pack.rs:176:9: replace LexiconSet::lexicon_names -> impl Iterator<Item =&str> with ::std::iter::once("xyzzy")
+crates/analysant-core/src/pack.rs:251:9: delete field start from struct Span expression in normalize
+crates/analysant-core/src/pack.rs:252:9: delete field end from struct Span expression in normalize
+## timeout
+crates/analysant-core/src/finding.rs:113:5: replace fnv1a -> u64 with 0
+crates/analysant-core/src/finding.rs:113:5: replace fnv1a -> u64 with 1
+crates/analysant-core/src/finding.rs:116:15: replace ^= with &= in fnv1a
+crates/analysant-core/src/ledger.rs:73:45: replace | with & in content_id
