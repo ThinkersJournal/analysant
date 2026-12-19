@@ -40,6 +40,12 @@ crates/analysant-core/src/identity.rs --no-shuffle -j 1 --timeout-multiplier 3`,
 **Read run 1's other files the same way:** `markdown.rs`, `ledger_file.rs`, `en.rs`, `pack.rs` and `corpus.rs` are also exercised by tests in the `analysant` crate, so their
 run 1 misses are upper bounds, not findings, until re-run with `--test-package analysant`.
 
+## Run 3: `markdown.rs` and `ledger_file.rs`, against both crates' tests, 2026-12-19 (main 703c442)
+
+Same command shape as run 2 with `-f` for each of the two files; **jobs = 1**, **no shared target dir**.
+**168 mutants tested in 65 min: 108 caught, 17 missed, 24 unviable, 19 timeouts** (timeouts count as detected). Run 1 had 44 misses in these two files (22 each).
+Missed list: `docs/mutation-missed-md-ledger-2026-12-19.txt`. Not triaged.
+
 ## Before run 1
 
 Hand-made mutations recorded in each slice's result paragraph in `docs/SPEC-STEP1.md` (search "mutation"): each names the mutation and
@@ -47,4 +53,4 @@ that a test caught it (CLI: row sort removed, header leaking the revision; judgi
 counted false). They show the named tests can fail; they are not a coverage figure.
 
 ## Next
-Re-run the other `analysant-core` files with `--test-package analysant`, triage what stays missed (the 10 above first), add tests that kill the real gaps; run the other crates one file per run.
+Re-run `en.rs`, `pack.rs`, `corpus.rs`, `model.rs`, `ledger.rs` and `finding.rs` with `--test-package analysant`; triage what stays missed (runs 2 and 3: 27 so far), add tests that kill the real gaps; run the other crates one file per run.

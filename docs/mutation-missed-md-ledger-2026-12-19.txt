@@ -1,0 +1,19 @@
+# cargo-mutants run 3 (markdown.rs, ledger_file.rs; both crates' tests), 2026-12-19, main 703c442
+## missed
+crates/analysant-core/src/ledger_file.rs:410:27: replace match guard *prev != ev with false in parse
+crates/analysant-core/src/ledger_file.rs:410:33: replace != with == in parse
+crates/analysant-core/src/ledger_file.rs:620:19: replace match guard e.kind() == std::io::ErrorKind::NotFound with true in read_file
+crates/analysant-core/src/markdown.rs:35:20: replace > with >= in <impl FormatAdapter for Markdown>::blocks
+crates/analysant-core/src/markdown.rs:66:44: replace + with - in <impl FormatAdapter for Markdown>::blocks
+crates/analysant-core/src/markdown.rs:66:44: replace + with * in <impl FormatAdapter for Markdown>::blocks
+crates/analysant-core/src/markdown.rs:156:34: delete ! in parse_heading
+crates/analysant-core/src/markdown.rs:175:15: replace > with >= in parse_list_item
+crates/analysant-core/src/markdown.rs:187:34: replace || with && in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:187:78: replace < with == in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:187:78: replace < with <= in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:190:43: replace - with / in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:192:25: replace || with && in parse_table_first_cell
+crates/analysant-core/src/markdown.rs:201:61: replace || with && in is_table_separator
+crates/analysant-core/src/markdown.rs:201:34: replace || with && in is_table_separator
+crates/analysant-core/src/markdown.rs:201:78: replace < with <= in is_table_separator
+crates/analysant-core/src/markdown.rs:204:43: replace - with / in is_table_separator
