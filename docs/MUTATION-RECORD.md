@@ -29,6 +29,17 @@ Timeouts: `finding.rs` `fnv1a` replaced by 0 or 1, `^=` to `&=` in `fnv1a`, and 
 classed as equivalent, untested behaviour, or a gap to close. `content_id` has a stability-vector test; its misses (if any) are in the list.
 Only `analysant-core` was run; the other crates were not.
 
+## Run 2: `identity.rs`, tested against both crates' tests, 2026-12-19 (main 824600a)
+
+Run 1 used only `analysant-core`'s own tests, but the identity tests live in the `analysant` crate (`crates/analysant/tests/identity.rs`), so run 1's
+`identity.rs` misses (38) overstate the gap. `cargo mutants -p analysant-core --test-package analysant-core --test-package analysant -f
+crates/analysant-core/src/identity.rs --no-shuffle -j 1 --timeout-multiplier 3`, through `tools/build-slot.py`, **jobs = 1**, **no shared target dir**.
+
+**60 mutants tested in 31 min: 34 caught, 10 missed, 4 unviable, 12 timeouts** (timeouts count as detected). Missed (all in `identity.rs`):
+`reidentify` lines 238 (1), 252 (3), 277 (3); `ambiguity_findings` line 375 (3). Not triaged: whether each is an equivalent mutant or a test gap is not yet known.
+**Read run 1's other files the same way:** `markdown.rs`, `ledger_file.rs`, `en.rs`, `pack.rs` and `corpus.rs` are also exercised by tests in the `analysant` crate, so their
+run 1 misses are upper bounds, not findings, until re-run with `--test-package analysant`.
+
 ## Before run 1
 
 Hand-made mutations recorded in each slice's result paragraph in `docs/SPEC-STEP1.md` (search "mutation"): each names the mutation and
@@ -36,4 +47,4 @@ that a test caught it (CLI: row sort removed, header leaking the revision; judgi
 counted false). They show the named tests can fail; they are not a coverage figure.
 
 ## Next
-Triage the 122 missed, `identity.rs` and `markdown.rs` first; add tests that kill the real gaps; run the other crates one file per run.
+Re-run the other `analysant-core` files with `--test-package analysant`, triage what stays missed (the 10 above first), add tests that kill the real gaps; run the other crates one file per run.

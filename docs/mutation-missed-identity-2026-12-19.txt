@@ -1,0 +1,12 @@
+# cargo-mutants run 2 (identity.rs, both crates' tests), 2026-12-19, main 824600a
+## missed
+crates/analysant-core/src/identity.rs:238:52: replace == with != in reidentify
+crates/analysant-core/src/identity.rs:252:49: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:252:44: replace != with == in reidentify
+crates/analysant-core/src/identity.rs:252:55: replace != with == in reidentify
+crates/analysant-core/src/identity.rs:277:58: replace && with || in reidentify
+crates/analysant-core/src/identity.rs:277:41: delete ! in reidentify
+crates/analysant-core/src/identity.rs:277:61: delete ! in reidentify
+crates/analysant-core/src/identity.rs:375:50: replace && with || in ambiguity_findings
+crates/analysant-core/src/identity.rs:375:36: replace == with != in ambiguity_findings
+crates/analysant-core/src/identity.rs:375:53: delete ! in ambiguity_findings
