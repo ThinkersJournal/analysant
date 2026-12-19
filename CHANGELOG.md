@@ -2,6 +2,12 @@
 
 Entries are assembled from `changelog.d/` fragments (one per PR) at release time.
 
+## 0.4.1 - 2026-12-19 (allocated by pm-assist; CI and docs, not breaking)
+
+### Added
+- CI job `msrv`: the workspace builds on Rust 1.88 (the declared minimum), locked.
+- `docs/MUTATION-RECORD.md`: first cargo-mutants run on `analysant-core`.
+
 ## 0.4.0 - 2026-12-17 (allocated by pm-assist; **Breaking**: minimum Rust version 1.88)
 
 - Minimum supported Rust is now 1.88 (was 1.85). Dependencies raised to latest; docs and metadata refreshed. See `changelog.d/` for the full list.
