@@ -67,7 +67,7 @@ Tests added in `crates/analysant/tests/identity.rs`, one per group:
 - `:238` (1): `one_old_claim_with_two_equally_similar_new_claims_is_ambiguous`.
 - `:277` (3): `a_reported_tie_drops_the_weaker_candidates_on_both_sides`.
 - `:375` (3): `the_ambiguity_finding_counts_only_this_documents_live_claims`.
-`:238`, `:277` and `:375`: targeted run (`--re 'identity.rs:(238|277|375):'`, baseline 14 s build + 2 s test, timeout 20 s) matched 13 mutants (the 7 missed ones and 6 others on those lines): **12 caught, 1 timeout**. The timeout is `identity.rs:375:53` `delete !` in `ambiguity_findings`; a hang is not explained by that code (it is a count), so it is **unconfirmed**, not counted as caught, and queued for a 120 s rerun.
+`:238`, `:277` and `:375`: targeted run (`--re 'identity.rs:(238|277|375):'`, baseline 14 s build + 2 s test, timeout 20 s) matched 13 mutants (the 7 missed ones and 6 others on those lines): **12 caught, 1 timeout**. The timeout is `identity.rs:375:53` `delete !` in `ambiguity_findings`; a hang is not explained by that code (it is a count), so it was **unconfirmed** until the 120 s rerun (`-o C:/Projects/analysant-mut-out-rerun2`, baseline 27 s build + 3 s test): **caught**. That rerun also matched `pack.rs:251` and `:252` (missed, as expected: it ran on a tree without the `normalize` span test; why the anchor matched them is not explained), see the verify run below.
 
 ## Timeouts: 71 across runs 1 to 4 (4 + 12 + 19 + 36)
 
