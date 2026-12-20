@@ -52,5 +52,30 @@ Hand-made mutations recorded in each slice's result paragraph in `docs/SPEC-STEP
 that a test caught it (CLI: row sort removed, header leaking the revision; judging: `>=` to `>` on the clears test, `UNJUDGEABLE` no longer
 counted false). They show the named tests can fail; they are not a coverage figure.
 
+## Run 4: `en.rs`, `pack.rs`, `corpus.rs`, `model.rs`, `ledger.rs`, `finding.rs`, against both crates' tests, 2026-12-19 (main 703c442)
+
+One command with `-f` for each file, `--test-package analysant-core --test-package analysant`, **jobs = 1**, **no shared target dir** (output `C:/Projects/analysant-mut-out-rest`).
+Baseline: passes (14 s build, 2.1 s test; mutant test timeout auto-set to 20 s).
+**164 mutants tested in 69 min: 102 caught, 5 missed, 21 unviable, 36 timeouts.** Missed list: `docs/mutation-missed-rest-2026-12-19.txt`
+(`en.rs:336:35` `-` to `/` in `sentences`; `model.rs:35:26` `|` to `^` in `UnitId::parse`; `pack.rs:110:9` `TableError` Display `fmt` to `Ok(Default::default())`;
+`pack.rs:128:67` `&&` to `||` in `add_lexicon`; `pack.rs:146:27` `+` to `-` in `add_params`). Not triaged.
+
+## Triage of identity.rs (run 2's 10 misses)
+
+Tests added in `crates/analysant/tests/identity.rs`, one per group:
+- `:252` (3): `a_decided_pair_removes_the_other_candidates_for_the_same_new_claim`. Checked by a targeted run (`--re 'identity.rs:252:'`, baseline 17 s build + 2.1 s test, timeout 20 s): 3 mutants, 1 caught, 2 timeouts. The two timeouts leave `edges` unchanged, so the `while` loop never ends: a hang, which is detected because the unmutated baseline finishes in 2.1 s.
+- `:238` (1): `one_old_claim_with_two_equally_similar_new_claims_is_ambiguous`.
+- `:277` (3): `a_reported_tie_drops_the_weaker_candidates_on_both_sides`.
+- `:375` (3): `the_ambiguity_finding_counts_only_this_documents_live_claims`.
+`:238`, `:277` and `:375`: the new tests pass on unmutated code; the targeted mutation run that confirms they kill the 7 mutants is recorded below when it finishes.
+
+## Timeouts: 71 across runs 1 to 4 (4 + 12 + 19 + 36)
+
+A timeout counts as detected only if the unmutated baseline never hangs: baseline test time is 2.1 s and the timeout was auto-set to 20 s for run 1, run 4 and the `:252` run (runs 2 and 3: baseline time not recorded at the time).
+Run 4's 36 by class:
+- **Loop-index arithmetic, hang expected (14):** `en.rs` 308 to 337 in `sentences` (11 mutants), `finding.rs:113` `fnv1a` (2), `finding.rs:116` `fnv1a` (1). These change a loop counter or the hash loop, so a hang is the natural result. Not yet confirmed by a longer run.
+- **Constant or return replacements and others, hang not explained (22):** `corpus.rs:53` (2), `en.rs:181`, `193`, `219`, `224`, `225`, `378`, `ledger.rs:73` (2), `ledger.rs:113`, `model.rs:32`, `model.rs:35`, `pack.rs:129`, `146`, `167` (2), `176` (3), `251`, `252`. **Unconfirmed**: could be a real hang, or only slowness under load. A rerun at a longer timeout decides; until then they are not counted as caught.
+Runs 1 to 3 timeouts (35) are unclassified by name beyond run 1's four hash-code ones.
+
 ## Next
-Re-run `en.rs`, `pack.rs`, `corpus.rs`, `model.rs`, `ledger.rs` and `finding.rs` with `--test-package analysant`; triage what stays missed (runs 2 and 3: 27 so far), add tests that kill the real gaps; run the other crates one file per run.
+Longer-timeout rerun of run 4's 22 unconfirmed timeouts; triage run 3's 17 and run 4's 5 misses, add tests for the real gaps; run the other crates one file per run.
