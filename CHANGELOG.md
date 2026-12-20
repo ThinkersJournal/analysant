@@ -2,6 +2,10 @@
 
 Entries are assembled from `changelog.d/` fragments (one per PR) at release time.
 
+## 0.4.3 - 2026-12-20 (allocated by pm-assist; docs only, not breaking)
+
+- **Docs:** mutation record run 3 for the markdown ledger.
+
 ## 0.4.2 - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
 
 - **Docs:** mutation record run 2 for `identity.rs` against both crates' tests; run 1's missed counts were upper bounds.
