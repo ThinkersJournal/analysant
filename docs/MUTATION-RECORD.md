@@ -84,5 +84,16 @@ Runs 1 to 3 timeouts (35) are unclassified by name beyond run 1's four hash-code
 - **Still a timeout at 120 s (1):** `ledger.rs:73:45` `|` to `&` in `content_id`; a hang is plausible (run 1 had it as a timeout too), but not confirmed.
 The 14 loop-index timeouts were not rerun. The `identity.rs:375:53` rerun is queued.
 
+## Identity properties (proptest) and their known-bad check
+
+`crates/analysant/tests/identity_props.rs`: three properties over documents of distinct claims (a second look changes nothing; every claim has its own id; editing one word of one claim keeps every id). All three pass on main.
+**Known-bad, mutant applied by hand** (not by cargo-mutants), in a throwaway worktree: `identity.rs` step 2 `o.path == n.section_path` changed to `!=`. Result: `editing_one_word_of_one_claim_keeps_every_id` **fails** (minimal input n = 1, k = 0: the edited claim is no longer matched, so it goes gone and a new id is minted); the other two properties pass, as they should. The worktree was reverted and removed.
+**One command for the mutation run** over the step-2 matching code that the properties target: `cargo mutants -p analysant-core --test-package analysant --re 'identity.rs:2[2-9][0-9]:' --no-shuffle -j 1 --timeout 120` through `tools/build-slot.py`. Not run yet; it queues behind the mutation slots.
+
+## Dispositions of the 11 missed in the 120 s rerun, plus run 4's five (tests in `crates/analysant-core/tests/mutation_triage.rs` and `en.rs`)
+
+Test written (pass on unmutated code; mutant check not run yet): `en.rs:225` (80 and 81 chars), `ledger.rs:113`, `pack.rs:146` (two), `pack.rs:167` (two), `pack.rs:176` (three), `pack.rs:251` and `252` (a recording pack; English ignores the span), and from run 4 `en.rs:336`, `pack.rs:110`, `pack.rs:128:67`, `pack.rs:146:27`.
+Unobservable, no test: `ledger.rs:73:45` `|` to `^` and `model.rs:35:26` `|` to `^`: the operands share no set bits (the high half is shifted 64 bits; the id's accumulated value is shifted 5 bits before a 5-bit digit), so `|`, `^` and `+` give the same value.
+
 ## Next
 Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.

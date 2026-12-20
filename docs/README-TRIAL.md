@@ -12,6 +12,8 @@ Scratch repo of two tracked Markdown files (`ROADMAP.md`, `NOTES.md`), one commi
 - `analysant findings . --plan ROADMAP.md --format jsonl`: exit 0, one JSON object.
 - `analysant --help`: usage matches the README's commands.
 
-Discrepancy found: the README says the contradiction lens is retired and should not be enabled, but a run with no config reports
-`lens contradiction: analysed (pairs 0, suppressed 0)`, so the no-config baseline still runs it. Not changed here (behaviour, not wording); for the PM or pm-ants.
-Fixed: the README status line said 0.3.x; now 0.4.x.
+Discrepancy found and fixed: the README said the contradiction lens is retired and should not be enabled, but a run with no config reports
+`lens contradiction: analysed (pairs 0, suppressed 0)`. The code is the truth: `produce.rs` runs the lens on every call and sets its status to
+`Analysed`, and `crates/analysant/tests/cli.rs` (the "silence is not clean" test, line 351) pins the header. The README now says the lens still runs
+and is listed as analysed, that its findings carry no accuracy claim, and that a switch to turn it off is not built.
+Also fixed: the README status line said 0.3.x; now 0.4.x.
