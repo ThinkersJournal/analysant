@@ -77,5 +77,12 @@ Run 4's 36 by class:
 - **Constant or return replacements and others, hang not explained (22):** `corpus.rs:53` (2), `en.rs:181`, `193`, `219`, `224`, `225`, `378`, `ledger.rs:73` (2), `ledger.rs:113`, `model.rs:32`, `model.rs:35`, `pack.rs:129`, `146`, `167` (2), `176` (3), `251`, `252`. **Unconfirmed**: could be a real hang, or only slowness under load. A rerun at a longer timeout decides; until then they are not counted as caught.
 Runs 1 to 3 timeouts (35) are unclassified by name beyond run 1's four hash-code ones.
 
+## Timeout rerun at 120 s (run 4's 22 unconfirmed), 2026-12-20
+`cargo mutants -p analysant-core --test-package analysant-core --test-package analysant --re '<the 22 file:line anchors>' --no-shuffle -j 1 --timeout 120`, through `tools/build-slot.py`, **jobs = 1**, output `C:/Projects/analysant-mut-out-rerun`. Baseline 13.6 s build + 1.8 s test, main 3f22800 plus triage tests. The anchors matched 43 mutants (the 22 and 21 neighbours on the same lines): 28 caught, 13 missed, 1 unviable, 1 timeout. By name, the 22 became:
+- **Caught (10):** `corpus.rs:53` (both), `en.rs:181`, `193`, `219`, `224`, `378`, `model.rs:32`, `model.rs:35` `|` to `&`, `pack.rs:129`. They were slow under load at 20 s, not hangs.
+- **Missed (11), real test gaps or equivalent, not yet triaged:** `en.rs:225:65` `>` to `>=`; `ledger.rs:73:45` `|` to `^`; `ledger.rs:113` `Ledger::events` to `Vec::leak(Vec::new())`; `pack.rs:146:27` `+` to `*` and to `-`; `pack.rs:167` `has_lexicon` true and false; `pack.rs:176` `lexicon_names` (3 replacements); `pack.rs:251` and `252` Span field deletions. **So a timeout at 20 s was not evidence of detection for these.**
+- **Still a timeout at 120 s (1):** `ledger.rs:73:45` `|` to `&` in `content_id`; a hang is plausible (run 1 had it as a timeout too), but not confirmed.
+The 14 loop-index timeouts were not rerun. The `identity.rs:375:53` rerun is queued.
+
 ## Next
-Longer-timeout rerun of run 4's 22 unconfirmed timeouts; triage run 3's 17 and run 4's 5 misses, add tests for the real gaps; run the other crates one file per run.
+Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.
