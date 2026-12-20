@@ -5,7 +5,7 @@ library per kind of analysis. Lexical and semantic analysis are the base; pragma
 deontic/modal, discourse/rhetorical, ontological and structural analysis are built on them. English and Rust are the first two
 languages, so text can be checked against code.
 
-**Status (0.3.x, pre-1.0): usable for a narrow job, experimental beyond it.** What works today:
+**Status (0.4.x, pre-1.0): usable for a narrow job, experimental beyond it.** What works today:
 
 - `analysant-core`: the claim model, the language-pack seam, Markdown and English adapters, content-derived unit ids, and the
   `.analysant/ledger.jsonl` file format (read, merge, re-identify). A writing tool (EditAnt) is the ledger writer; its conformance kit is
