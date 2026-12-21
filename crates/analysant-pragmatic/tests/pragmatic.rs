@@ -571,6 +571,29 @@ fn a_hyphenated_phrasal_imperative_with_an_object_is_still_a_verb_phrase() {
     }
 }
 
+/// The other readers of the prepositions list: `up`, `out` and `off` count as prepositions there too, since they
+/// joined the list. Per-fragment: "per tier out of memory" has a second preposition. Predicative participle: a
+/// participle followed by one ("Graph cached out").
+#[test]
+fn up_out_and_off_count_as_prepositions_in_the_per_and_participle_rules() {
+    for (text, rule) in [
+        ("per tier out memory", "fragment: per-fragment"),
+        ("per tier off memory", "fragment: per-fragment"),
+        ("Graph cached up", "fragment: predicative participle"),
+        (
+            "Graph cached out memory",
+            "fragment: predicative participle",
+        ),
+        (
+            "Graph cached off memory",
+            "fragment: predicative participle",
+        ),
+    ] {
+        let (k, r, _) = bold(text);
+        assert_eq!((k, r.as_str()), (Kind::Description, rule), "{text}");
+    }
+}
+
 /// Unchanged: a hyphenated imperative whose second part is neither a preposition nor a participle still reads as a
 /// verb phrase.
 #[test]
