@@ -1,11 +1,13 @@
-# ROADMAP (updated 2026-12-17)
+# ROADMAP (updated 2026-12-21)
 
 | Row | State | Blocker |
 |---|---|---|
 | Reference corpus cleanup (PR #13) | merged | none |
 | Dependencies at latest, MSRV 1.88, coderipper pin 0.52.4, README, CHANGELOG, UPGRADING, metadata (PR #14) | merged (0.4.0) | none |
-| Mutation runs over `analysant-core` (`docs/MUTATION-RECORD.md`) | runs 2,3 done (identity, markdown, ledger_file: 27 missed); re-run the other six files, then triage | none |
-| MSRV CI job (1.88) | in PR | none |
+| Mutation runs over `analysant-core` (`docs/MUTATION-RECORD.md`) | runs 1 to 4 done and triaged; tests merged (0.4.4); `identity.rs:252:44` gap has a test on branch `step2-gap` (known-bad shown before the PR); verify runs for the run-3 tests (markdown, ledger_file) still to run | mutation slots (queue) |
+| MSRV CI job (1.88) | merged (0.4.1) | none |
+| Mutation runs over the other 12 crates, one file per run | not started | after the core verify runs; mutation slots |
+| Identity property tests (proptest) | merged (0.4.4); mutation check of the matching code done (`MUTATION-RECORD.md`) | none |
 | Publish 0.3.5+ (crates.io has 0.3.4) | waiting | PM publishes (daily) |
 | Ledger writer | not ours: EditAnt builds it (SPEC 1.9); analysant answers its questions | none: hold released, board 691 A (CireSnave 2026-12-17, relayed by the PM): "I read most of it and skimmed the questions and answers.  I agree with the ones you answered already." Read most, skimmed Q and A, agrees with the answered ones; not "read the spec". Stop: a ledger write outside the previewed bytes. |
 | Gate B fresh round | blocked | PM ruling 2026-12-17: no fresh round, no spend; re-opens only if the PM or CireSnave names a provider and budget (`docs/GATE-B-DRIFT.md:107`) |
