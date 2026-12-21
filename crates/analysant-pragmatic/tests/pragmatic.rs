@@ -528,13 +528,30 @@ fn a_date_is_four_two_two_digits_with_dashes() {
     assert!(!has_date(""));
 }
 
-/// DEFECT, pinned as it is today (ROADMAP row "pragmatic flags a hyphenated noun phrase"): "Add-on registry" is a noun
-/// phrase and should be a Name, but a hyphenated imperative with no participle segment is read as a verb phrase. This
-/// test asserts the CURRENT wrong output so that a fix flips it on purpose; when fixed, change the expectation to
-/// `(Kind::Name, "default: a short phrase is a name")` and rename the test.
+/// "Add-on registry" is a noun phrase: a preposition after the hyphen makes a compound noun, not a clause. (Fixed
+/// 2026-12-21; the Gate A rows are unchanged by it: `gate_v6_v7` and `gate_v8` pass line for line.)
 #[test]
-fn a_hyphenated_noun_phrase_add_on_registry_is_currently_flagged_as_a_verb_fragment() {
-    let (k, r, _) = bold("Add-on registry");
+fn a_hyphenated_noun_phrase_add_on_registry_is_a_name() {
+    for text in [
+        "Add-on registry",
+        "Log-in screen",
+        "Pre-install check",
+        "Re-run",
+    ] {
+        let (k, r, _) = bold(text);
+        assert_eq!(
+            (k, r.as_str()),
+            (Kind::Name, "default: a short phrase is a name"),
+            "{text}"
+        );
+    }
+}
+
+/// Unchanged: a hyphenated imperative whose second part is neither a preposition nor a participle still reads as a
+/// verb phrase.
+#[test]
+fn a_hyphenated_imperative_without_a_particle_is_still_a_verb_phrase() {
+    let (k, r, _) = bold("Build-test cycle");
     assert_eq!(
         (k, r.as_str()),
         (Kind::Description, "fragment: verb opening")

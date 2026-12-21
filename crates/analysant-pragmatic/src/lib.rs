@@ -451,6 +451,10 @@ impl<'a> PragmaticLens<'a> {
             }
             return false;
         }
+        // "Add-on registry": a particle after the hyphen (a preposition) makes a compound noun, not a clause.
+        if self.in_list("prepositions", segments[1]) {
+            return false;
+        }
         self.in_list("imperatives", first)
             && !segments[1..].iter().any(|s| self.in_list("participles", s))
     }
