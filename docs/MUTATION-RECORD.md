@@ -104,5 +104,12 @@ Unobservable, no test: `ledger_file.rs:410:27` guard to `false` (events that pas
 
 `cargo mutants -p analysant-core --test-package analysant --re 'identity.rs:2[2-9][0-9]:' --no-shuffle -j 1 --timeout 120`, through `tools/build-slot.py`, jobs = 1, output `C:/Projects/analysant-mut-out-step2`, on branch `triage-gaps` at 2fd3992. Baseline 12 s build + 2 s test. **22 mutants: 19 caught, 3 missed.** Missed: `identity.rs:252:44` (a real gap, see the correction above) and `pack.rs:251`, `252` (not identity code; the anchor matched them, and this command does not run `analysant-core`'s own tests, where their span test lives, so these two are an artifact of the command; verify3 above shows `252` caught and `251` equivalent). Not shown to be killed by the proptest alone: which of the 19 the properties killed was not measured.
 
+## Tests for analysant-pragmatic and analysant-semantic: known-bad by hand
+
+Three mutants applied by hand in a throwaway worktree (not by cargo-mutants), reverted and removed afterwards:
+- `pragmatic` `lib.rs`: the rule name `"modal"` changed to `"modals"`, and the date dash check `w[4] == '-'` changed to `'/'`. Failing tests, by name: `a_date_is_four_two_two_digits_with_dashes`, `a_date_makes_a_list_item_a_report`, `a_directive_prefix_a_modal_and_a_leading_imperative_each_direct`, `a_status_marker_or_date_makes_a_name_a_report` (29 passed, 4 failed).
+- `semantic` `lib.rs`: the active-concept filter `c.status == Status::Active` widened to `c.status != Status::Retired` (a proposed concept then resolves). Run on its own so the red in pragmatic cannot hide it: the new integration test `a_retired_or_proposed_concept_is_not_resolved` fails (18 passed, 1 failed), and so does the unit test `a_later_layer_replaces_a_concept_whole_and_proposed_entries_do_nothing`.
+Mutation runs over both crates (`--test-package` of their own tests and `analysant`) are queued and have no result yet.
+
 ## Next
 Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.
