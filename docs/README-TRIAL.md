@@ -17,3 +17,7 @@ Discrepancy found and fixed: the README said the contradiction lens is retired a
 `Analysed`, and `crates/analysant/tests/cli.rs` (the "silence is not clean" test, line 351) pins the header. The README now says the lens still runs
 and is listed as analysed, that its findings carry no accuracy claim, and that a switch to turn it off is not built.
 Also fixed: the README status line said 0.3.x; now 0.4.x.
+
+## Crate list (2026-12-21, main 860e5a1)
+
+The README names 13 crates; the workspace has the same 13 (`crates/*/Cargo.toml` names); `cargo search` finds all 13 on crates.io at 0.3.4. No crate is missing from either side.
