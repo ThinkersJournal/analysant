@@ -52,5 +52,53 @@ Hand-made mutations recorded in each slice's result paragraph in `docs/SPEC-STEP
 that a test caught it (CLI: row sort removed, header leaking the revision; judging: `>=` to `>` on the clears test, `UNJUDGEABLE` no longer
 counted false). They show the named tests can fail; they are not a coverage figure.
 
+## Run 4: `en.rs`, `pack.rs`, `corpus.rs`, `model.rs`, `ledger.rs`, `finding.rs`, against both crates' tests, 2026-12-19 (main 703c442)
+
+One command with `-f` for each file, `--test-package analysant-core --test-package analysant`, **jobs = 1**, **no shared target dir** (output `C:/Projects/analysant-mut-out-rest`).
+Baseline: passes (14 s build, 2.1 s test; mutant test timeout auto-set to 20 s).
+**164 mutants tested in 69 min: 102 caught, 5 missed, 21 unviable, 36 timeouts.** Missed list: `docs/mutation-missed-rest-2026-12-19.txt`
+(`en.rs:336:35` `-` to `/` in `sentences`; `model.rs:35:26` `|` to `^` in `UnitId::parse`; `pack.rs:110:9` `TableError` Display `fmt` to `Ok(Default::default())`;
+`pack.rs:128:67` `&&` to `||` in `add_lexicon`; `pack.rs:146:27` `+` to `-` in `add_params`). Not triaged.
+
+## Triage of identity.rs (run 2's 10 misses)
+
+Tests added in `crates/analysant/tests/identity.rs`, one per group:
+- `:252` (3): `a_decided_pair_removes_the_other_candidates_for_the_same_new_claim`. Checked by a targeted run (`--re 'identity.rs:252:'`, baseline 17 s build + 2.1 s test, timeout 20 s): 3 mutants, 1 caught, 2 timeouts. The two timeouts leave `edges` unchanged, so the `while` loop never ends: a hang, which is detected because the unmutated baseline finishes in 2.1 s.
+- `:238` (1): `one_old_claim_with_two_equally_similar_new_claims_is_ambiguous`.
+- `:277` (3): `a_reported_tie_drops_the_weaker_candidates_on_both_sides`.
+- `:375` (3): `the_ambiguity_finding_counts_only_this_documents_live_claims`.
+`:238`, `:277` and `:375`: targeted run (`--re 'identity.rs:(238|277|375):'`, baseline 14 s build + 2 s test, timeout 20 s) matched 13 mutants (the 7 missed ones and 6 others on those lines): **12 caught, 1 timeout**. The timeout is `identity.rs:375:53` `delete !` in `ambiguity_findings`; a hang is not explained by that code (it is a count), so it was **unconfirmed** until the 120 s rerun (`-o C:/Projects/analysant-mut-out-rerun2`, baseline 27 s build + 3 s test): **caught**. That rerun also matched `pack.rs:251` and `:252` (missed, as expected: it ran on a tree without the `normalize` span test; why the anchor matched them is not explained), see the verify run below.
+
+## Timeouts: 71 across runs 1 to 4 (4 + 12 + 19 + 36)
+
+A timeout counts as detected only if the unmutated baseline never hangs: baseline test time is 2.1 s and the timeout was auto-set to 20 s for run 1, run 4 and the `:252` run (runs 2 and 3: baseline time not recorded at the time).
+Run 4's 36 by class:
+- **Loop-index arithmetic, hang expected (14):** `en.rs` 308 to 337 in `sentences` (11 mutants), `finding.rs:113` `fnv1a` (2), `finding.rs:116` `fnv1a` (1). These change a loop counter or the hash loop, so a hang is the natural result. Not yet confirmed by a longer run.
+- **Constant or return replacements and others, hang not explained (22):** `corpus.rs:53` (2), `en.rs:181`, `193`, `219`, `224`, `225`, `378`, `ledger.rs:73` (2), `ledger.rs:113`, `model.rs:32`, `model.rs:35`, `pack.rs:129`, `146`, `167` (2), `176` (3), `251`, `252`. **Unconfirmed**: could be a real hang, or only slowness under load. A rerun at a longer timeout decides; until then they are not counted as caught.
+Runs 1 to 3 timeouts (35) are unclassified by name beyond run 1's four hash-code ones.
+
+## Timeout rerun at 120 s (run 4's 22 unconfirmed), 2026-12-20
+`cargo mutants -p analysant-core --test-package analysant-core --test-package analysant --re '<the 22 file:line anchors>' --no-shuffle -j 1 --timeout 120`, through `tools/build-slot.py`, **jobs = 1**, output `C:/Projects/analysant-mut-out-rerun`. Baseline 13.6 s build + 1.8 s test, main 3f22800 plus triage tests. The anchors matched 43 mutants (the 22 and 21 neighbours on the same lines): 28 caught, 13 missed, 1 unviable, 1 timeout. By name, the 22 became:
+- **Caught (10):** `corpus.rs:53` (both), `en.rs:181`, `193`, `219`, `224`, `378`, `model.rs:32`, `model.rs:35` `|` to `&`, `pack.rs:129`. They were slow under load at 20 s, not hangs.
+- **Missed (11), real test gaps or equivalent, not yet triaged:** `en.rs:225:65` `>` to `>=`; `ledger.rs:73:45` `|` to `^`; `ledger.rs:113` `Ledger::events` to `Vec::leak(Vec::new())`; `pack.rs:146:27` `+` to `*` and to `-`; `pack.rs:167` `has_lexicon` true and false; `pack.rs:176` `lexicon_names` (3 replacements); `pack.rs:251` and `252` Span field deletions. **So a timeout at 20 s was not evidence of detection for these.**
+- **Still a timeout at 120 s (1):** `ledger.rs:73:45` `|` to `&` in `content_id`; a hang is plausible (run 1 had it as a timeout too), but not confirmed.
+The 14 loop-index timeouts were not rerun. The `identity.rs:375:53` rerun is queued.
+
+## Identity properties (proptest) and their known-bad check
+
+`crates/analysant/tests/identity_props.rs`: three properties over documents of distinct claims (a second look changes nothing; every claim has its own id; editing one word of one claim keeps every id). All three pass on main.
+**Known-bad, mutant applied by hand** (not by cargo-mutants), in a throwaway worktree: `identity.rs` step 2 `o.path == n.section_path` changed to `!=`. Result: `editing_one_word_of_one_claim_keeps_every_id` **fails** (minimal input n = 1, k = 0: the edited claim is no longer matched, so it goes gone and a new id is minted); the other two properties pass, as they should. The worktree was reverted and removed.
+**One command for the mutation run** over the step-2 matching code that the properties target: `cargo mutants -p analysant-core --test-package analysant --re 'identity.rs:2[2-9][0-9]:' --no-shuffle -j 1 --timeout 120` through `tools/build-slot.py`. Not run yet; it queues behind the mutation slots.
+
+## Dispositions of the 11 missed in the 120 s rerun, plus run 4's five (tests in `crates/analysant-core/tests/mutation_triage.rs` and `en.rs`)
+
+Test written (pass on unmutated code). **Verify run** (`--re` on those 11 lines, `-o C:/Projects/analysant-mut-out-verify3`, baseline 22 s build + 2 s test, timeout 120 s): 22 mutants, **20 caught, 1 missed, 1 unviable**. The one miss is `pack.rs:251:9` (delete field `start`): the span's start is 0 and `Span::default()` gives 0, so it is **equivalent**, unobservable; `pack.rs:252` (the `end` field) is caught by the span test: `en.rs:225` (80 and 81 chars), `ledger.rs:113`, `pack.rs:146` (two), `pack.rs:167` (two), `pack.rs:176` (three), `pack.rs:251` and `252` (a recording pack; English ignores the span), and from run 4 `en.rs:336`, `pack.rs:110`, `pack.rs:128:67`, `pack.rs:146:27`.
+Unobservable, no test: `ledger.rs:73:45` `|` to `^` and `model.rs:35:26` `|` to `^`: the operands share no set bits (the high half is shifted 64 bits; the id's accumulated value is shifted 5 bits before a 5-bit digit), so `|`, `^` and `+` give the same value.
+
+## Dispositions of run 3's 17 misses (tests in `mutation_triage.rs` and `identity.rs`)
+
+Test written, passes on unmutated code, **mutant check queued and not run yet**: `markdown.rs` 35, 66 (two), 156, 175, 187:34, 187:78 `<` to `==`, 192, 201:34, 201:61; `ledger_file.rs:410:33` (`!=` to `==`: an exact repeat is not a collision), `ledger_file.rs:620` (a directory is an error, not an empty ledger).
+Unobservable, no test: `ledger_file.rs:410:27` guard to `false` (events that pass the id and text-hash checks have content-derived ids, so two different events cannot share one); `markdown.rs:190:43` and `204:43` (slice end `len - 1` to `len / 1` leaves the first cell and the separator test unchanged); `markdown.rs:187:78` and `201:78` `<` to `<=` (the input `||` yields no cell and no separator either way).
+
 ## Next
-Re-run `en.rs`, `pack.rs`, `corpus.rs`, `model.rs`, `ledger.rs` and `finding.rs` with `--test-package analysant`; triage what stays missed (runs 2 and 3: 27 so far), add tests that kill the real gaps; run the other crates one file per run.
+Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.

@@ -523,3 +523,122 @@ fn a_fresh_reidentify_mints_the_ids_extraction_gives_every_claim() {
     let from_identity: Vec<UnitId> = r.assignments.iter().map(|a| a.unit).collect();
     assert_eq!(from_extraction, from_identity);
 }
+
+// Mutation triage (docs/MUTATION-RECORD.md run 2): once a pair is decided, every other candidate edge on either
+// side of it is dropped, so one new claim is never given two old ids and the loser goes gone.
+#[test]
+fn a_decided_pair_removes_the_other_candidates_for_the_same_new_claim() {
+    const NEAR: &str = "The intake service validates every request before queueing it today.";
+    let mut ev = Vec::new();
+    cycle(
+        &mut ev,
+        &format!("# Plan\n\n## Intake\n\n- {INTAKE}\n\n- {NEAR}\n"),
+    );
+    let (intake, near) = (id_of(&ev, INTAKE), id_of(&ev, NEAR));
+    let (r, _) = cycle(
+        &mut ev,
+        &format!("# Plan\n\n## Intake\n\n- {INTAKE_EDITED}\n"),
+    );
+    assert_eq!(r.assignments.len(), 1, "one new claim, one assignment");
+    assert_eq!(
+        r.assignments[0].unit, intake,
+        "the closer old claim keeps its id"
+    );
+    assert_eq!(
+        r.gone,
+        vec![near],
+        "the other old claim is gone, not also matched"
+    );
+    assert!(r.ambiguities.is_empty());
+}
+
+// Mutation triage (run 2, identity.rs:238): the tie check counts a shared OLD claim as well as a
+// shared new one, so one old claim with two equally similar new claims is ambiguous too.
+#[test]
+fn one_old_claim_with_two_equally_similar_new_claims_is_ambiguous() {
+    let one = "# Plan\n\n- Retries back off quickly after failure.\n";
+    let two = "# Plan\n\n- Retries back off exponentially after failure.\n- Retries back off linearly after failure.\n";
+    let mut ev = Vec::new();
+    cycle(&mut ev, one);
+    let (r, _) = cycle(&mut ev, two);
+    assert_eq!(r.ambiguities.len(), 1);
+    assert_eq!(r.ambiguities[0].old.len(), 1);
+    assert_eq!(r.ambiguities[0].new.len(), 2);
+    assert!(r.assignments.is_empty() && r.gone.is_empty());
+}
+
+// Mutation triage (run 2, identity.rs:277): once a tie is reported, every weaker candidate that
+// touches either side is dropped, so no member of the tie is also paired off elsewhere.
+#[test]
+fn a_reported_tie_drops_the_weaker_candidates_on_both_sides() {
+    // Old A and B tie for new X (750). New Y is close to A only (625); old Z is close to X only (625).
+    const A: &str = "Cache router scheduler parser buffer gateway logger.";
+    const B: &str = "Cache router scheduler parser buffer gateway planner.";
+    const Z: &str = "Cache router scheduler parser buffer mapper.";
+    const X: &str = "Cache router scheduler parser buffer gateway monitor.";
+    const Y: &str = "Cache router scheduler parser logger loader.";
+    let mut ev = Vec::new();
+    cycle(&mut ev, &format!("# Plan\n\n- {A}\n- {B}\n- {Z}\n"));
+    let (a, b, z) = (id_of(&ev, A), id_of(&ev, B), id_of(&ev, Z));
+    let (r, obs) = cycle(&mut ev, &format!("# Plan\n\n- {X}\n- {Y}\n"));
+    assert_eq!(r.ambiguities.len(), 1, "{:?}", r.ambiguities);
+    let amb = &r.ambiguities[0];
+    assert_eq!(
+        amb.old
+            .iter()
+            .copied()
+            .collect::<std::collections::BTreeSet<_>>(),
+        [a, b].into()
+    );
+    assert_eq!(amb.new.len(), 1);
+    assert_eq!(obs[amb.new[0]].text, X);
+    // Y is not paired with A; it is a new claim. Z is not paired with X; it is gone.
+    assert_eq!(r.assignments.len(), 1, "{:?}", r.assignments);
+    assert_eq!(obs[r.assignments[0].observation].text, Y);
+    assert!(![a, b].contains(&r.assignments[0].unit));
+    assert_eq!(r.gone, vec![z]);
+}
+
+// Mutation triage (run 2, identity.rs:375): the finding's population is this document's live
+// claims, not other documents' and not gone ones.
+#[test]
+fn the_ambiguity_finding_counts_only_this_documents_live_claims() {
+    let mut ev = Vec::new();
+    cycle(&mut ev, V1);
+    let duplicated = V1.replace(&format!("- {QUEUE}\n"), &format!("- {QUEUE}\n- {QUEUE}\n"));
+    let (r, obs) = cycle(&mut ev, &duplicated);
+    let mut prior = state(&ev).unwrap();
+    assert_eq!(prior.len(), 3);
+    let mut other = prior[0].clone();
+    other.document = "b.md".into();
+    let mut gone = prior[1].clone();
+    gone.gone = true;
+    prior.push(other);
+    prior.push(gone);
+    let findings = ambiguity_findings(&English::new(), &r, &prior, &obs);
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].search.population, 3);
+}
+
+// Mutation triage (run 3, ledger_file.rs:410): the same record twice is one record, not a collision.
+#[test]
+fn the_same_record_written_twice_is_read_once() {
+    let text = render(&base());
+    let record = text.lines().nth(1).expect("a record after the header");
+    let doubled = format!("{text}{record}\n");
+    let back = parse(&doubled).expect("an exact repeat is not an id collision");
+    assert_eq!(back, parse(&text).unwrap());
+}
+
+// Mutation triage (run 3, ledger_file.rs:620): only a missing file is an empty ledger; any other failure is an error.
+#[test]
+fn a_ledger_path_that_cannot_be_read_is_an_error_not_an_empty_ledger() {
+    let dir = std::env::temp_dir().join(format!("analysant-ledger-dir-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let result = read_file(&dir);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(
+        matches!(result, Err(LedgerFileError::Io(_))),
+        "a directory is not a ledger: {result:?}"
+    );
+}

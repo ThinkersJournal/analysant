@@ -1,0 +1,7 @@
+# cargo-mutants run 4 (en, pack, corpus, model, ledger, finding; both crates' tests), 2026-12-19, main 703c442
+## missed
+crates/analysant-core/src/en.rs:336:35: replace - with / in <impl LanguagePack for English>::sentences
+crates/analysant-core/src/model.rs:35:26: replace | with ^ in UnitId::parse
+crates/analysant-core/src/pack.rs:110:9: replace <impl std::fmt::Display for TableError>::fmt -> std::fmt::Result with Ok(Default::default())
+crates/analysant-core/src/pack.rs:128:67: replace && with || in LexiconSet::add_lexicon
+crates/analysant-core/src/pack.rs:146:27: replace + with - in LexiconSet::add_params

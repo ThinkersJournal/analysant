@@ -412,6 +412,14 @@ mod tests {
     }
 
     #[test]
+    fn an_unterminated_last_sentence_keeps_its_own_start() {
+        // en.rs:336 `-` to `/`: with no leading space the offset must be 0, not 1.
+        let en = English::new();
+        assert_eq!(en.sentences("One. Two"), vec![0..4, 5..8]);
+        assert_eq!(en.sentences("Two"), vec![0..3]);
+    }
+
+    #[test]
     fn sentences_respect_abbreviations() {
         let en = English::new();
         let text = "Use a cache, e.g. an LRU. It is fast! Ok";
@@ -431,6 +439,11 @@ mod tests {
         assert!(en.looks_like_identifier("RuleRegistry"));
         assert!(!en.looks_like_identifier("plain"));
         assert!(!en.looks_like_identifier("two words"));
+        // en.rs:225 `>` to `>=`: the longest allowed identifier is one, the next length is not.
+        let longest = format!("aB{}", "c".repeat(78));
+        assert_eq!(longest.chars().count(), 80);
+        assert!(en.looks_like_identifier(&longest));
+        assert!(!en.looks_like_identifier(&format!("{longest}c")));
     }
 
     #[test]

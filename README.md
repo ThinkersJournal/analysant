@@ -5,13 +5,13 @@ library per kind of analysis. Lexical and semantic analysis are the base; pragma
 deontic/modal, discourse/rhetorical, ontological and structural analysis are built on them. English and Rust are the first two
 languages, so text can be checked against code.
 
-**Status (0.3.x, pre-1.0): usable for a narrow job, experimental beyond it.** What works today:
+**Status (0.4.x, pre-1.0): usable for a narrow job, experimental beyond it.** What works today:
 
 - `analysant-core`: the claim model, the language-pack seam, Markdown and English adapters, content-derived unit ids, and the
   `.analysant/ledger.jsonl` file format (read, merge, re-identify). A writing tool (EditAnt) is the ledger writer; its conformance kit is
   `docs/LEDGER-WRITER-CONFORMANCE.md`.
 - `analysant`: the findings producer and the `analysant` command line. The one check that has a measured result is the narrow untasked
-  check, `[untasked] absent_artifact = true`. The contradiction lens is **retired** (board 496) and should not be enabled.
+  check, `[untasked] absent_artifact = true`. The contradiction lens is **retired**: it still runs in every run and is listed in the output headers as `analysed`, but no accuracy is claimed for its findings and none should be acted on; there is not yet a switch to turn it off.
 - Gate B (precision measured by blind judges) is reported in `docs/GATE-B-REPORT.md` and `docs/GATE-B-DRIFT.md`. It is a report, not a gate.
 - The other lens crates (`-lexical`, `-semantic`, `-pragmatic`, `-logical`, `-rust`, ...) are libraries in progress; several are placeholders.
   Their API may change in any 0.n minor release.
@@ -34,7 +34,7 @@ Licence: MIT OR Apache-2.0.
 
 ## Known limits: the contradiction lens (slice 4)
 
-> **Retired (CireSnave, board 496, 2026-11-23).** The contradiction lens is no longer a shipped feature: Gate B rounds 3 and 4 judged 0 true findings of every row judged, so no accuracy is claimed for it and it should not be in a default configuration. The code and the report (`docs/GATE-B-REPORT.md`) stay. The directed-but-untasked check continues only in its narrow form, `[untasked] absent_artifact = true`.
+> **Retired (CireSnave, 2026-11-23).** The contradiction lens is no longer a shipped feature: Gate B rounds 3 and 4 judged 0 true findings of every row judged, so no accuracy is claimed for it. The code still runs it in every run (the output headers show `lens contradiction: analysed`), so ignore its findings; a switch to turn it off is not built yet. The code and the report (`docs/GATE-B-REPORT.md`) stay. The directed-but-untasked check continues only in its narrow form, `[untasked] absent_artifact = true`.
 
 The seed sense table for the reference corpus reproduces the spike's triage; it is **seed-fit, not generalisation**:
 
