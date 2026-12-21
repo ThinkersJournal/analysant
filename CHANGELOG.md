@@ -2,6 +2,10 @@
 
 Entries are assembled from `changelog.d/` fragments (one per PR) at release time.
 
+## 0.4.4 - 2026-12-21 (allocated by pm-assist; tests and docs only, not breaking)
+
+- **Tests and docs:** tests for surviving mutants and identity property tests (proptest, dev-dependency); mutation record run 4; README status line states that the retired contradiction lens still runs.
+
 ## 0.4.3 - 2026-12-20 (allocated by pm-assist; docs only, not breaking)
 
 - **Docs:** mutation record run 3 for the markdown ledger.
