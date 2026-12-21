@@ -8,6 +8,7 @@
 | MSRV CI job (1.88) | merged (0.4.1) | none |
 | Mutation runs over the other 12 crates, one file per run | not started | after the core verify runs; mutation slots |
 | Defect: pragmatic flags a hyphenated noun phrase ("Add-on registry") as a fragment | open | expected `Name` (`default: a short phrase is a name`), got `Description` (`fragment: verb opening`); the rule (`is_verb_opening`, a hyphenated imperative with no participle segment) is the reference spike's and the Gate A rows reproduce it, so a fix may change Gate A rows: needs the PM's say before the rule changes; pinned by `a_hyphenated_noun_phrase_add_on_registry_is_currently_flagged_as_a_verb_fragment` |
+| Findings output does not say which claims were set aside (the header counts them only) | open | seen in cold trial 3 (`docs/README-TRIAL.md`): the reader cannot tell which claim "set aside 1" is | decide whether to list them |
 | Identity property tests (proptest) | merged (0.4.4); mutation check of the matching code done (`MUTATION-RECORD.md`) | none |
 | Publish 0.3.5+ (crates.io has 0.3.4) | waiting | PM publishes (daily) |
 | Ledger writer | not ours: EditAnt builds it (SPEC 1.9); analysant answers its questions | none: hold released, board 691 A (CireSnave 2026-12-17, relayed by the PM): "I read most of it and skimmed the questions and answers.  I agree with the ones you answered already." Read most, skimmed Q and A, agrees with the answered ones; not "read the spec". Stop: a ledger write outside the previewed bytes. |

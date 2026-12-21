@@ -21,3 +21,10 @@ Also fixed: the README status line said 0.3.x; now 0.4.x.
 ## Crate list (2026-12-21, main 860e5a1)
 
 The README names 13 crates; the workspace has the same 13 (`crates/*/Cargo.toml` names); `cargo search` finds all 13 on crates.io at 0.3.4. No crate is missing from either side.
+
+## Cold trials by fresh agents (2026-12-21)
+
+Three fresh Sonnet agents, README only plus the built binary, each on a small plan and notes (3, 5 and 5 lines). Guesses they reported:
+- Trial 1 (README before "Reading the output"): config file and its place, what a plan is, every header count, whether an empty table means clean, `n/a`, why a lone claim was withheld. Fixed by the "Reading the output" section.
+- Trial 2 (after it): the key rule, the `search`/`control`/`refs` columns, how to read a near-miss row. Fixed by the worked example.
+- Trial 3 (after that): no README gap left except that the output does not say WHICH claim was set aside (the header gives a count only); open, in ROADMAP.
