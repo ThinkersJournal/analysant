@@ -92,7 +92,7 @@ The 14 loop-index timeouts were not rerun. The `identity.rs:375:53` rerun is que
 
 ## Dispositions of the 11 missed in the 120 s rerun, plus run 4's five (tests in `crates/analysant-core/tests/mutation_triage.rs` and `en.rs`)
 
-Test written (pass on unmutated code; mutant check not run yet): `en.rs:225` (80 and 81 chars), `ledger.rs:113`, `pack.rs:146` (two), `pack.rs:167` (two), `pack.rs:176` (three), `pack.rs:251` and `252` (a recording pack; English ignores the span), and from run 4 `en.rs:336`, `pack.rs:110`, `pack.rs:128:67`, `pack.rs:146:27`.
+Test written (pass on unmutated code). **Verify run** (`--re` on those 11 lines, `-o C:/Projects/analysant-mut-out-verify3`, baseline 22 s build + 2 s test, timeout 120 s): 22 mutants, **20 caught, 1 missed, 1 unviable**. The one miss is `pack.rs:251:9` (delete field `start`): the span's start is 0 and `Span::default()` gives 0, so it is **equivalent**, unobservable; `pack.rs:252` (the `end` field) is caught by the span test: `en.rs:225` (80 and 81 chars), `ledger.rs:113`, `pack.rs:146` (two), `pack.rs:167` (two), `pack.rs:176` (three), `pack.rs:251` and `252` (a recording pack; English ignores the span), and from run 4 `en.rs:336`, `pack.rs:110`, `pack.rs:128:67`, `pack.rs:146:27`.
 Unobservable, no test: `ledger.rs:73:45` `|` to `^` and `model.rs:35:26` `|` to `^`: the operands share no set bits (the high half is shifted 64 bits; the id's accumulated value is shifted 5 bits before a 5-bit digit), so `|`, `^` and `+` give the same value.
 
 ## Next
