@@ -194,3 +194,10 @@ fn a_line_without_both_pipes_is_not_a_separator_row() {
     assert_eq!(cells("| a |\n- | - |\n"), ["a"], "no opening pipe");
     assert_eq!(cells("| a |\n| - -\n"), ["a"], "no closing pipe");
 }
+
+/// markdown.rs:201:78 `<` to `==` in `is_table_separator` (verify4): a one-character `|` line after the first line
+/// reaches the separator check from `parse` (line 35); the mutant slices `[1..0]` and panics.
+#[test]
+fn a_lone_pipe_after_the_first_line_is_not_a_separator_and_not_a_panic() {
+    assert_eq!(cells("| a |\n|\n"), ["a"]);
+}

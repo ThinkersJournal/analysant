@@ -111,5 +111,16 @@ Three mutants applied by hand in a throwaway worktree (not by cargo-mutants), re
 - `semantic` `lib.rs`: the active-concept filter `c.status == Status::Active` widened to `c.status != Status::Retired` (a proposed concept then resolves). Run on its own so the red in pragmatic cannot hide it: the new integration test `a_retired_or_proposed_concept_is_not_resolved` fails (18 passed, 1 failed), and so does the unit test `a_later_layer_replaces_a_concept_whole_and_proposed_entries_do_nothing`.
 Mutation runs over both crates (`--test-package` of their own tests and `analysant`) are queued and have no result yet.
 
+## Run 5: verify4 (42 mutants, `analysant-core`), 2026-12-21
+
+`cargo mutants -j 1` from `analysant-wt-step2`, target dir and output `C:/Projects/analysant-mut-out-verify4`; baseline 15 s build + 2.3 s test; 20 s automatic timeout. 42 tested: 35 caught, 7 missed, 0 timeouts. `identity.rs:252` is now caught.
+Missed, all already dispositioned in the sections above except one: `markdown.rs` 187:78, 190:43, 201:78 `<=`, 204:43, `ledger_file.rs:410:27`, `pack.rs:251` (equivalent or unobservable, as recorded). New variant: `markdown.rs:201:78` `<` to `==` in `is_table_separator`. It is observable: a one-character `|` line after the first line reaches the check from `parse` (line 35) and the mutant slices `[1..0]`. Test `a_lone_pipe_after_the_first_line_is_not_a_separator_and_not_a_panic` (`mutation_triage.rs`); known-bad by hand: with `== 2` it fails with a panic at `markdown.rs:204`, and passes on the real code.
+
+## Run 6: `analysant-lexical` (64 mutants), 2026-12-21
+
+`cargo mutants -p analysant-lexical -j 1`, output `C:/Projects/analysant-mut-out-lexical`; baseline 14 s build + 1.0 s test; 20 s automatic timeout. 64 tested: 31 caught, 1 missed, 11 unviable, 21 timeouts.
+- Missed: `alias.rs:125:5` `tokenize -> vec![]`. Test `tokenize_returns_the_words_of_the_whole_text` (`analysant-lexical/src/lib.rs`); known-bad by hand (an early `return vec![]`): fails at `lib.rs:32`; passes on the real code.
+- 21 timeouts, **unconfirmed**. The baseline test takes 1 s, so a 20 s limit is 20 times the baseline, but several are constant replacements (`lookup -> vec![]`, `is_empty -> true`, `population -> 0`) that cannot loop, so a hang is not the explanation. They count as caught only after the rerun at 120 s (`mut-rerun3.log`, output `C:/Projects/analysant-mut-out-rerun3`, queued): `alias.rs` 107:23, 109:24, 127:13, 128:13, 45:32, 74:9 (two), 90:27; `index.rs:47:9` (two); `lookup.rs` 20:5, 24:14, 24:19, 24:24 (three), 32:48 (two); `matching.rs:50:18` (three).
+
 ## Next
 Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.

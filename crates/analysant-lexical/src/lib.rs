@@ -22,6 +22,18 @@ mod tests {
         normalize(en, s)
     }
 
+    /// alias.rs:125 `tokenize -> vec![]` (lexical run, missed): the whole text is tokenized, spanning all of it.
+    #[test]
+    fn tokenize_returns_the_words_of_the_whole_text() {
+        let en = English::new();
+        let text = "multi path DAG";
+        let toks = tokenize(&en, text);
+        let norms: Vec<&str> = toks.iter().map(|t| t.norm.as_str()).collect();
+        assert_eq!(norms, ["multi", "path", "dag"]);
+        assert_eq!(toks[0].span.start, 0);
+        assert_eq!(toks[2].span.end, text.len());
+    }
+
     #[test]
     fn subset_ignores_order_sequence_does_not() {
         let en = English::new();
