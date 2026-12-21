@@ -95,5 +95,10 @@ The 14 loop-index timeouts were not rerun. The `identity.rs:375:53` rerun is que
 Test written (pass on unmutated code). **Verify run** (`--re` on those 11 lines, `-o C:/Projects/analysant-mut-out-verify3`, baseline 22 s build + 2 s test, timeout 120 s): 22 mutants, **20 caught, 1 missed, 1 unviable**. The one miss is `pack.rs:251:9` (delete field `start`): the span's start is 0 and `Span::default()` gives 0, so it is **equivalent**, unobservable; `pack.rs:252` (the `end` field) is caught by the span test: `en.rs:225` (80 and 81 chars), `ledger.rs:113`, `pack.rs:146` (two), `pack.rs:167` (two), `pack.rs:176` (three), `pack.rs:251` and `252` (a recording pack; English ignores the span), and from run 4 `en.rs:336`, `pack.rs:110`, `pack.rs:128:67`, `pack.rs:146:27`.
 Unobservable, no test: `ledger.rs:73:45` `|` to `^` and `model.rs:35:26` `|` to `^`: the operands share no set bits (the high half is shifted 64 bits; the id's accumulated value is shifted 5 bits before a 5-bit digit), so `|`, `^` and `+` give the same value.
 
+## Dispositions of run 3's 17 misses (tests in `mutation_triage.rs` and `identity.rs`)
+
+Test written, passes on unmutated code, **mutant check queued and not run yet**: `markdown.rs` 35, 66 (two), 156, 175, 187:34, 187:78 `<` to `==`, 192, 201:34, 201:61; `ledger_file.rs:410:33` (`!=` to `==`: an exact repeat is not a collision), `ledger_file.rs:620` (a directory is an error, not an empty ledger).
+Unobservable, no test: `ledger_file.rs:410:27` guard to `false` (events that pass the id and text-hash checks have content-derived ids, so two different events cannot share one); `markdown.rs:190:43` and `204:43` (slice end `len - 1` to `len / 1` leaves the first cell and the separator test unchanged); `markdown.rs:187:78` and `201:78` `<` to `<=` (the input `||` yields no cell and no separator either way).
+
 ## Next
 Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.

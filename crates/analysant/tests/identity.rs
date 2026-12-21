@@ -619,3 +619,26 @@ fn the_ambiguity_finding_counts_only_this_documents_live_claims() {
     assert_eq!(findings.len(), 1);
     assert_eq!(findings[0].search.population, 3);
 }
+
+// Mutation triage (run 3, ledger_file.rs:410): the same record twice is one record, not a collision.
+#[test]
+fn the_same_record_written_twice_is_read_once() {
+    let text = render(&base());
+    let record = text.lines().nth(1).expect("a record after the header");
+    let doubled = format!("{text}{record}\n");
+    let back = parse(&doubled).expect("an exact repeat is not an id collision");
+    assert_eq!(back, parse(&text).unwrap());
+}
+
+// Mutation triage (run 3, ledger_file.rs:620): only a missing file is an empty ledger; any other failure is an error.
+#[test]
+fn a_ledger_path_that_cannot_be_read_is_an_error_not_an_empty_ledger() {
+    let dir = std::env::temp_dir().join(format!("analysant-ledger-dir-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let result = read_file(&dir);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(
+        matches!(result, Err(LedgerFileError::Io(_))),
+        "a directory is not a ledger: {result:?}"
+    );
+}
