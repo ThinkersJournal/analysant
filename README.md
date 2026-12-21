@@ -25,6 +25,26 @@ analysant findings . --plan ROADMAP.md   # one line per finding (tsv, or --forma
 analysant --help
 ```
 
+### Reading the output
+
+A plan is any tracked Markdown file you name with `--plan` (or list under `[corpus] plan_files` in `.analysant/project.toml`); every line of it is searched. The other tracked Markdown files are the documents being checked. There is no special plan format.
+
+`findings` prints header lines starting with `#`, then one tab-separated row per finding under `# columns:`. The line to read is `# lens untasked: analysed (plan lines N, claims N, absent N, set aside N, owned N, withheld N, mentioned N)`:
+
+- `plan lines`: lines read from the plan files. `claims`: claims in the documents that were checked.
+- `mentioned`: a plan line contains every word of the claim's key, so the claim is tasked. `absent`: no plan line does.
+- `set aside`: absent claims that are not directing work (a description, a status note). `owned`: absent, but in a note a plan row owns.
+- `withheld`: would have been findings, but the check's own control failed or could not run. **A withheld claim is not clean.**
+
+No data rows with `withheld 0` means the check ran and found nothing. No rows with `withheld` above 0, or a line that says `not analysed`, means it did not check. In `counts`, `n/a` means that lens did not run. `revision` and `worktree` record the commit read and whether the tree had uncommitted changes.
+
+To turn on the narrow check (an unticked box naming a file or symbol the tree no longer has), put this in `.analysant/project.toml`; it needs no plan:
+
+```toml
+[untasked]
+absent_artifact = true
+```
+
 Crates: `analysant`, `analysant-core`, `analysant-lexical`, `analysant-semantic`, `analysant-pragmatic`, `analysant-epistemic`,
 `analysant-temporal`, `analysant-logical`, `analysant-deontic`, `analysant-discourse`, `analysant-ontological`,
 `analysant-structural`, `analysant-rust`. The design is `docs/SPEC-STEP1.md`; changes are in `CHANGELOG.md`; moving between versions

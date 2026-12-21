@@ -528,10 +528,12 @@ fn a_date_is_four_two_two_digits_with_dashes() {
     assert!(!has_date(""));
 }
 
-/// Documented limit (the `is_verb_opening` comment): a hyphenated imperative with no participle segment reads as a
-/// verb phrase, so a noun like "Add-on registry" is a fragment, not a name.
+/// DEFECT, pinned as it is today (ROADMAP row "pragmatic flags a hyphenated noun phrase"): "Add-on registry" is a noun
+/// phrase and should be a Name, but a hyphenated imperative with no participle segment is read as a verb phrase. This
+/// test asserts the CURRENT wrong output so that a fix flips it on purpose; when fixed, change the expectation to
+/// `(Kind::Name, "default: a short phrase is a name")` and rename the test.
 #[test]
-fn a_hyphenated_imperative_without_a_participle_reads_as_a_verb_phrase() {
+fn a_hyphenated_noun_phrase_add_on_registry_is_currently_flagged_as_a_verb_fragment() {
     let (k, r, _) = bold("Add-on registry");
     assert_eq!(
         (k, r.as_str()),

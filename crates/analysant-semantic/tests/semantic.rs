@@ -103,8 +103,7 @@ fn the_three_statuses_parse() {
 #[test]
 fn every_malformed_line_is_refused_with_its_line_and_table() {
     let cases: [(&str, usize, &str); 9] = [
-        // A bare `concept` line is trimmed to "concept", which has no id and is not a concept line: the "needs an id" check
-        // after the `concept ` prefix cannot fire (the trimmed line never ends in a space).
+        // A bare `concept` line is trimmed to "concept": not a concept line (it has no id), so it is a stray line.
         ("concept \n", 1, "a line before any `concept <id>`"),
         ("forms: a\n", 1, "a line before any `concept <id>`"),
         (

@@ -383,9 +383,6 @@ fn parse_layer(pack: &dyn LanguagePack, layer: &LayerSource) -> Result<Vec<Conce
         }
         if let Some(id) = line.strip_prefix("concept ") {
             let id = id.trim();
-            if id.is_empty() {
-                return Err(err(n, "a concept needs an id"));
-            }
             if out.iter().any(|c| c.id.0 == id) {
                 return Err(err(n, "duplicate concept id in one layer"));
             }
