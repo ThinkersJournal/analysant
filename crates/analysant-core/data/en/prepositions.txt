@@ -16,3 +16,6 @@ into
 over
 under
 of
+up
+out
+off

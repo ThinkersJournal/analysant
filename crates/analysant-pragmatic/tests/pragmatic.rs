@@ -558,22 +558,6 @@ fn a_hyphenated_phrasal_imperative_with_an_object_is_still_a_verb_phrase() {
         "Log-in the user",
         "Write-over the old file",
         "Move-over the cache",
-    ] {
-        let (k, r, _) = bold(text);
-        assert_eq!(
-            (k, r.as_str()),
-            (Kind::Description, "fragment: verb opening"),
-            "{text}"
-        );
-    }
-}
-
-/// DEFECT, pinned as it is today: phrasal imperatives whose verb is not in the imperatives list ("roll", "back",
-/// "hand", "clean") or whose particle is not in the prepositions list ("up", "out", "off") read as names. Both lists
-/// are the reference spike's data, so widening them is a Gate A decision (ROADMAP row). Becomes `Description` when fixed.
-#[test]
-fn a_phrasal_imperative_outside_the_lists_is_currently_read_as_a_name() {
-    for text in [
         "Roll-out the new schema",
         "Back-up the files",
         "Hand-over the keys",
@@ -581,7 +565,7 @@ fn a_phrasal_imperative_outside_the_lists_is_currently_read_as_a_name() {
         let (k, r, _) = bold(text);
         assert_eq!(
             (k, r.as_str()),
-            (Kind::Name, "default: a short phrase is a name"),
+            (Kind::Description, "fragment: verb opening"),
             "{text}"
         );
     }
