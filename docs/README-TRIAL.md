@@ -32,3 +32,7 @@ Three fresh Sonnet agents, README only plus the built binary, each on a small pl
 ## Trial 4 (after the set-aside listing)
 
 Fresh agent, README and binary only. It named both set-aside claims with their reasons and told the near miss ("ships"/"Ship") from the real gap. Three guesses remained: what `plan lines` counts, that matching has no stemming, and what `kind=report` means; the README now says each (checked against the code, `produce.rs` keeps every line of a plan file, blank ones too; my first wording said non-empty and was wrong, corrected before commit).
+
+## Trial 5 (final wording, binary built from 0bd8f89 plus the lexicon widening)
+
+Fresh agent. It read the output correctly: the two set-asides with their kinds, `plan lines 4` as every line of the plan, "ships" against "Ship" as a near miss, and the real gap. Two points it had to guess: what a near miss is (it called "Roll-out the new schema" a near miss for "Retire the old parser", which shares no word with it: wrong) and how a hyphen is handled in the key. The README now defines a near miss and says a hyphen splits a word. A sixth reading of that sentence is not run.
