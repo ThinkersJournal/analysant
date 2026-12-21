@@ -451,9 +451,13 @@ impl<'a> PragmaticLens<'a> {
             }
             return false;
         }
-        // "Add-on registry": a particle after the hyphen (a preposition) makes a compound noun, not a clause.
+        // A particle after the hyphen (a preposition) makes a compound noun ("Add-on registry"), unless an article
+        // follows: then it is a phrasal imperative with an object ("Roll-out the new schema"), as for a plain imperative.
+        // LIMIT: "Back-up the files" and "Back-up registry" differ only in what follows, and "Back-up registry" is read
+        // as a name; a phrasal imperative with a bare object ("Roll-out schema") is read as a name too.
         if self.in_list("prepositions", segments[1]) {
-            return false;
+            let second = lower.split_whitespace().nth(1).unwrap_or("");
+            return self.in_list("imperatives", first) && self.in_list("leading-articles", second);
         }
         self.in_list("imperatives", first)
             && !segments[1..].iter().any(|s| self.in_list("participles", s))

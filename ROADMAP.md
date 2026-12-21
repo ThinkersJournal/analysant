@@ -8,6 +8,7 @@
 | MSRV CI job (1.88) | merged (0.4.1) | none |
 | Mutation runs over the other 12 crates, one file per run | not started | after the core verify runs; mutation slots |
 | Defect: pragmatic flagged a hyphenated noun phrase ("Add-on registry") as a fragment | fixed on branch (a preposition after the hyphen makes a compound noun); Gate A rows unchanged (`gate_v6_v7`, `gate_v8` pass) | PR |
+| Defect: phrasal imperatives outside the spike's lists ("Roll-out the new schema", "Back-up the files") read as names | pinned by `a_phrasal_imperative_outside_the_lists_is_currently_read_as_a_name`; widening the imperatives or prepositions list may move Gate A rows, so measure first | PR |
 | Findings output names each set-aside claim (`# set aside:` header lines; JSONL `set_aside`) | done on branch; tests `crates/analysant/tests/set_aside.rs` (red before, green after) | PR |
 | Identity property tests (proptest) | merged (0.4.4); mutation check of the matching code done (`MUTATION-RECORD.md`) | none |
 | Publish 0.3.5+ (crates.io has 0.3.4) | waiting | PM publishes (daily) |
