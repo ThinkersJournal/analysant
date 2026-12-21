@@ -642,3 +642,31 @@ fn a_ledger_path_that_cannot_be_read_is_an_error_not_an_empty_ledger() {
         "a directory is not a ledger: {result:?}"
     );
 }
+
+// Mutation triage (identity.rs:252:44, found missed at a 120 s timeout): once a pair is decided, the other
+// candidates for the same OLD claim are dropped too, so one old claim is never given to two new claims.
+#[test]
+fn a_decided_pair_removes_the_other_candidates_for_the_same_old_claim() {
+    const OLD: &str = "Retries back off quickly after failure.";
+    const CLOSER: &str = "Retries back off quickly after repeated failure.";
+    const FARTHER: &str = "Retries back off quickly after failures.";
+    let mut ev = Vec::new();
+    cycle(&mut ev, &format!("# Plan\n\n- {OLD}\n"));
+    let old = id_of(&ev, OLD);
+    let (r, obs) = cycle(&mut ev, &format!("# Plan\n\n- {FARTHER}\n- {CLOSER}\n"));
+    assert!(r.ambiguities.is_empty() && r.gone.is_empty());
+    assert_eq!(r.assignments.len(), 2);
+    let of = |text: &str| {
+        r.assignments
+            .iter()
+            .find(|a| obs[a.observation].text == text)
+            .unwrap()
+            .unit
+    };
+    assert_eq!(of(CLOSER), old, "the closer new claim keeps the old id");
+    assert_ne!(
+        of(FARTHER),
+        old,
+        "the other new claim is minted, not also given the old id"
+    );
+}

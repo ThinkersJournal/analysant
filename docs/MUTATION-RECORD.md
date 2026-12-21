@@ -63,7 +63,7 @@ Baseline: passes (14 s build, 2.1 s test; mutant test timeout auto-set to 20 s).
 ## Triage of identity.rs (run 2's 10 misses)
 
 Tests added in `crates/analysant/tests/identity.rs`, one per group:
-- `:252` (3): `a_decided_pair_removes_the_other_candidates_for_the_same_new_claim`. Checked by a targeted run (`--re 'identity.rs:252:'`, baseline 17 s build + 2.1 s test, timeout 20 s): 3 mutants, 1 caught, 2 timeouts. The two timeouts leave `edges` unchanged, so the `while` loop never ends: a hang, which is detected because the unmutated baseline finishes in 2.1 s.
+- `:252` (3): `a_decided_pair_removes_the_other_candidates_for_the_same_new_claim`. Checked by a targeted run (`--re 'identity.rs:252:'`, baseline 17 s build + 2.1 s test, timeout 20 s): 3 mutants, 1 caught, 2 timeouts. **Correction (2026-12-21):** the claim that the two timeouts were hangs was wrong for `252:44` (`!=` to `==`): the identity step-2 run below, at a 120 s timeout, found it **missed** (the loop ends; one old claim is given to two new claims). Test `a_decided_pair_removes_the_other_candidates_for_the_same_old_claim` was added for it. `252:49` (`&&` to `||`) was not rerun and stays a timeout at 20 s, unconfirmed.
 - `:238` (1): `one_old_claim_with_two_equally_similar_new_claims_is_ambiguous`.
 - `:277` (3): `a_reported_tie_drops_the_weaker_candidates_on_both_sides`.
 - `:375` (3): `the_ambiguity_finding_counts_only_this_documents_live_claims`.
@@ -99,6 +99,10 @@ Unobservable, no test: `ledger.rs:73:45` `|` to `^` and `model.rs:35:26` `|` to 
 
 Test written, passes on unmutated code, **mutant check queued and not run yet**: `markdown.rs` 35, 66 (two), 156, 175, 187:34, 187:78 `<` to `==`, 192, 201:34, 201:61; `ledger_file.rs:410:33` (`!=` to `==`: an exact repeat is not a collision), `ledger_file.rs:620` (a directory is an error, not an empty ledger).
 Unobservable, no test: `ledger_file.rs:410:27` guard to `false` (events that pass the id and text-hash checks have content-derived ids, so two different events cannot share one); `markdown.rs:190:43` and `204:43` (slice end `len - 1` to `len / 1` leaves the first cell and the separator test unchanged); `markdown.rs:187:78` and `201:78` `<` to `<=` (the input `||` yields no cell and no separator either way).
+
+## Identity step-2 run (the proptest's one command), 2026-12-21
+
+`cargo mutants -p analysant-core --test-package analysant --re 'identity.rs:2[2-9][0-9]:' --no-shuffle -j 1 --timeout 120`, through `tools/build-slot.py`, jobs = 1, output `C:/Projects/analysant-mut-out-step2`, on branch `triage-gaps` at 2fd3992. Baseline 12 s build + 2 s test. **22 mutants: 19 caught, 3 missed.** Missed: `identity.rs:252:44` (a real gap, see the correction above) and `pack.rs:251`, `252` (not identity code; the anchor matched them, and this command does not run `analysant-core`'s own tests, where their span test lives, so these two are an artifact of the command; verify3 above shows `252` caught and `251` equivalent). Not shown to be killed by the proptest alone: which of the 19 the properties killed was not measured.
 
 ## Next
 Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.
