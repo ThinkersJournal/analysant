@@ -151,6 +151,18 @@ impl fmt::Display for LensStatus {
     }
 }
 
+/// A claim the untasked check set aside: absent from the plan, but not doing what its form claims (a description, a
+/// status note), so it is counted and named here, never reported as a finding and never silently dropped.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct SetAside {
+    pub file: String,
+    pub line: u32,
+    pub id: String,
+    /// What the pragmatic lens made of it (`description`, `report`, ...), the reason it is set aside.
+    pub kind: String,
+    pub text: String,
+}
+
 /// Everything one run says.
 #[derive(Clone, Debug)]
 pub struct Production {
@@ -172,6 +184,8 @@ pub struct Production {
     pub counts: BTreeMap<(String, String), usize>,
     /// Sorted.
     pub rows: Vec<Row>,
+    /// The claims counted as `set aside`, by file, line and id.
+    pub set_aside: Vec<SetAside>,
 }
 
 /// The code tree behind the doc-vs-code lens, enumerated like the documents: by `git ls-files`.
@@ -316,6 +330,7 @@ pub fn produce(root: &Path, opts: &Options) -> Result<Production, ProduceError> 
         || config.contradiction_minimal_pair)
         .then(|| crate::round4::LiveContext::new(&en, &tracked, &files, &plan_lines));
     // The drift check (`absent_artifact`) compares a plan step with the tree and reads no plan file.
+    let mut set_aside: Vec<SetAside> = Vec::new();
     let untasked_status = if plan_lines.is_empty() && !config.untasked_absent_artifact {
         LensStatus::NotAnalysed("no plan given: use --plan or [corpus] plan_files".into())
     } else {
@@ -355,6 +370,17 @@ pub fn produce(root: &Path, opts: &Options) -> Result<Production, ProduceError> 
                 live.keeps_absent_artifact(&en, &doc.path, &claim.text, &symbol_absent)
             });
         }
+        for (i, f) in &part.set_aside {
+            let (doc, claim) = claims[*i];
+            set_aside.push(SetAside {
+                file: doc.path.clone(),
+                line: claim.unit.source.span.line_start,
+                id: f.id.0.clone(),
+                kind: format!("{:?}", claim.kind).to_lowercase(),
+                text: claim.text.clone(),
+            });
+        }
+        set_aside.sort_by(|a, b| (&a.file, a.line, &a.id).cmp(&(&b.file, b.line, &b.id)));
         let drift = config.untasked_absent_artifact;
         for (i, f) in &part.findings {
             let (doc, claim) = claims[*i];
@@ -598,6 +624,7 @@ pub fn produce(root: &Path, opts: &Options) -> Result<Production, ProduceError> 
         code,
         counts,
         rows,
+        set_aside,
     })
 }
 
@@ -674,6 +701,26 @@ impl Production {
             format!("# lens {}: {}", untasked::LENS, self.untasked),
             format!("# lens contradiction: {}", self.contradiction),
         ];
+        // Which claims `set aside N` counted. Not in the aggregate output (`counts` names no path and no text).
+        if !aggregate {
+            let at = lines
+                .iter()
+                .position(|l| l.starts_with("# lens untasked"))
+                .map_or(lines.len(), |i| i + 1);
+            for (n, a) in self.set_aside.iter().enumerate() {
+                lines.insert(
+                    at + n,
+                    format!(
+                        "# set aside: {}:{} {} kind={}: {}",
+                        a.file,
+                        a.line,
+                        a.id,
+                        a.kind,
+                        escape(&a.text)
+                    ),
+                );
+            }
+        }
         // The code tree is named only when it was read: without `--code` the header is exactly what it was.
         if let Some(code) = &self.code {
             let (code_revision, code_worktree) = if aggregate {
@@ -737,6 +784,9 @@ impl Production {
                 "contradiction": status(&self.contradiction),
             },
         });
+        if !self.set_aside.is_empty() {
+            header["set_aside"] = serde_json::to_value(&self.set_aside).unwrap_or_default();
+        }
         if let Some(code) = &self.code {
             header["code"] = serde_json::json!({
                 "method": "git ls-files",
