@@ -28,3 +28,7 @@ Three fresh Sonnet agents, README only plus the built binary, each on a small pl
 - Trial 1 (README before "Reading the output"): config file and its place, what a plan is, every header count, whether an empty table means clean, `n/a`, why a lone claim was withheld. Fixed by the "Reading the output" section.
 - Trial 2 (after it): the key rule, the `search`/`control`/`refs` columns, how to read a near-miss row. Fixed by the worked example.
 - Trial 3 (after that): no README gap left except that the output does not say WHICH claim was set aside (the header gives a count only); fixed afterwards: the findings output now names each set-aside claim (file, line, id, kind).
+
+## Trial 4 (after the set-aside listing)
+
+Fresh agent, README and binary only. It named both set-aside claims with their reasons and told the near miss ("ships"/"Ship") from the real gap. Three guesses remained: what `plan lines` counts, that matching has no stemming, and what `kind=report` means; the README now says each (checked against the code, `produce.rs` keeps every line of a plan file, blank ones too; my first wording said non-empty and was wrong, corrected before commit).

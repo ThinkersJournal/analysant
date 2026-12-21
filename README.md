@@ -31,9 +31,9 @@ A plan is any tracked Markdown file you name with `--plan` (or list under `[corp
 
 `findings` prints header lines starting with `#`, then one tab-separated row per finding under `# columns:`. The line to read is `# lens untasked: analysed (plan lines N, claims N, absent N, set aside N, owned N, withheld N, mentioned N)`:
 
-- `plan lines`: lines read from the plan files. `claims`: claims in the documents that were checked.
+- `plan lines`: every line read from the plan files (headings and blank lines included), which a claim's words are looked for in. Words match exactly, with no stemming: "ships" does not match "ship", which is why a near miss shows `matched=0`. `claims`: claims in the documents that were checked.
 - `mentioned`: a plan line contains every word of the claim's key, so the claim is tasked. `absent`: no plan line does.
-- `set aside`: absent claims that are not directing work (a description, a status note). Each one is named on its own `# set aside: file:line id kind=...: text` line under the untasked line, with the kind that explains why. `owned`: absent, but in a note a plan row owns.
+- `set aside`: absent claims that are not directing work (a description, a status note). Each one is named on its own `# set aside: file:line id kind=...: text` line under the untasked line, with the kind that explains why. `owned`: absent, but in a note a plan row owns. The kind is what the pragmatic lens made of the claim: `description` says what something is, `report` records a dated or status fact; neither directs work.
 - `withheld`: would have been findings, but the check's own control failed or could not run. **A withheld claim is not clean.**
 
 No data rows with `withheld 0` means the check ran and found nothing. No rows with `withheld` above 0, or a line that says `not analysed`, means it did not check. In `counts`, `n/a` means that lens did not run. `revision` and `worktree` record the commit read and whether the tree had uncommitted changes.
