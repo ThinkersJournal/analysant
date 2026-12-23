@@ -25,6 +25,30 @@ analysant findings . --plan ROADMAP.md   # one line per finding (tsv, or --forma
 analysant --help
 ```
 
+### Reading the output
+
+A plan is any tracked Markdown file you name with `--plan` (or list under `[corpus] plan_files` in `.analysant/project.toml`); every line of it is searched. The other tracked Markdown files are the documents being checked. There is no special plan format.
+
+`findings` prints header lines starting with `#`, then one tab-separated row per finding under `# columns:`. The line to read is `# lens untasked: analysed (plan lines N, claims N, absent N, set aside N, owned N, withheld N, mentioned N)`:
+
+- `plan lines`: every line read from the plan files (headings and blank lines included), which a claim's words are looked for in. Words match exactly, with no stemming: "ships" does not match "ship", which is why a near miss shows `matched=0`. A near miss is a finding whose idea the plan does state, in other words (you see it by reading the finding next to the plan); a finding that shares no idea with any plan line is a real untasked claim. A hyphen splits a word in the key: "Roll-out" is the words `roll` and `out`. One line can give two claims: a bold phrase inside a list item is read as the list item and as a bold name, so `claims` can be larger than the number of lines and the same text can appear in two rows. `claims`: claims in the documents that were checked.
+- `mentioned`: a plan line contains every word of the claim's key, so the claim is tasked. `absent`: no plan line does.
+- `set aside`: absent claims that are not directing work (a description, a status note). Each one is named on its own `# set aside: file:line id kind=...: text` line under the untasked line, with the kind that explains why. `owned`: absent, but in a note a plan row owns. The kind is what the pragmatic lens made of the claim: `description` says what something is, `report` records a dated or status fact; neither directs work.
+- `withheld`: would have been findings, but the check's own control failed or could not run. **A withheld claim is not clean.**
+
+No data rows with `withheld 0` means the check ran and found nothing. No rows with `withheld` above 0, or a line that says `not analysed`, means it did not check. In `counts`, `n/a` means that lens did not run. `revision` and `worktree` record the commit read and whether the tree had uncommitted changes.
+
+A worked example. `ROADMAP.md` (the plan) has `- Build the exporter before the release.`, `- The intake service validates every request.` and `- Retire the old parser.`; `NOTES.md` has `- The intake service validates every request before queueing it.` and `- Wire up the retry queue for failed exports.`. After `analysant findings . --plan ROADMAP.md` the header says `claims 2, absent 2, withheld 0, mentioned 0` and there are two rows. In a row, `search` is `plan-lines=5;key=wire up retry queue failed exports;matched=0`: the key is the claim's words without filler words (such as `the`, `it`, `for`), and `matched=0` means no plan line contains all of them. `control` is `SelfFind:found`: before reporting an absence the tool checked it can find a claim in that claim's own text, so the absence is believable. `refs` is the kind of claim (`form=ListItem`). The second row is a real untasked note. The first is a near miss: the plan line says the same thing but lacks the words `before queueing`, and matching is by words, not meaning, so a paraphrase or a longer sentence is reported; a person decides.
+
+The check needs at least two checkable claims in the documents: with one, nothing else can serve as its control, and an absence is `withheld`, not reported.
+
+To turn on the narrow check (an unticked box naming a file or symbol the tree no longer has), put this in `.analysant/project.toml`; it needs no plan:
+
+```toml
+[untasked]
+absent_artifact = true
+```
+
 Crates: `analysant`, `analysant-core`, `analysant-lexical`, `analysant-semantic`, `analysant-pragmatic`, `analysant-epistemic`,
 `analysant-temporal`, `analysant-logical`, `analysant-deontic`, `analysant-discourse`, `analysant-ontological`,
 `analysant-structural`, `analysant-rust`. The design is `docs/SPEC-STEP1.md`; changes are in `CHANGELOG.md`; moving between versions

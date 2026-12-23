@@ -124,3 +124,6 @@ use
 validate
 verify
 write
+roll
+back
+hand

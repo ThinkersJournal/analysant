@@ -63,7 +63,7 @@ Baseline: passes (14 s build, 2.1 s test; mutant test timeout auto-set to 20 s).
 ## Triage of identity.rs (run 2's 10 misses)
 
 Tests added in `crates/analysant/tests/identity.rs`, one per group:
-- `:252` (3): `a_decided_pair_removes_the_other_candidates_for_the_same_new_claim`. Checked by a targeted run (`--re 'identity.rs:252:'`, baseline 17 s build + 2.1 s test, timeout 20 s): 3 mutants, 1 caught, 2 timeouts. The two timeouts leave `edges` unchanged, so the `while` loop never ends: a hang, which is detected because the unmutated baseline finishes in 2.1 s.
+- `:252` (3): `a_decided_pair_removes_the_other_candidates_for_the_same_new_claim`. Checked by a targeted run (`--re 'identity.rs:252:'`, baseline 17 s build + 2.1 s test, timeout 20 s): 3 mutants, 1 caught, 2 timeouts. **Correction (2026-12-21):** the claim that the two timeouts were hangs was wrong for `252:44` (`!=` to `==`): the identity step-2 run below, at a 120 s timeout, found it **missed** (the loop ends; one old claim is given to two new claims). Test `a_decided_pair_removes_the_other_candidates_for_the_same_old_claim` was added for it. **Known-bad, mutant applied by hand** (`edges.retain(|&(_, i2, j2)| i2 == i && j2 != j)` in a throwaway worktree): the new test **fails** ("the other new claim is minted, not also given the old id": both new claims got the old id) and the same-new-claim test still passes; reverted and removed. `252:49` (`&&` to `||`) was not rerun and stays a timeout at 20 s, unconfirmed.
 - `:238` (1): `one_old_claim_with_two_equally_similar_new_claims_is_ambiguous`.
 - `:277` (3): `a_reported_tie_drops_the_weaker_candidates_on_both_sides`.
 - `:375` (3): `the_ambiguity_finding_counts_only_this_documents_live_claims`.
@@ -99,6 +99,28 @@ Unobservable, no test: `ledger.rs:73:45` `|` to `^` and `model.rs:35:26` `|` to 
 
 Test written, passes on unmutated code, **mutant check queued and not run yet**: `markdown.rs` 35, 66 (two), 156, 175, 187:34, 187:78 `<` to `==`, 192, 201:34, 201:61; `ledger_file.rs:410:33` (`!=` to `==`: an exact repeat is not a collision), `ledger_file.rs:620` (a directory is an error, not an empty ledger).
 Unobservable, no test: `ledger_file.rs:410:27` guard to `false` (events that pass the id and text-hash checks have content-derived ids, so two different events cannot share one); `markdown.rs:190:43` and `204:43` (slice end `len - 1` to `len / 1` leaves the first cell and the separator test unchanged); `markdown.rs:187:78` and `201:78` `<` to `<=` (the input `||` yields no cell and no separator either way).
+
+## Identity step-2 run (the proptest's one command), 2026-12-21
+
+`cargo mutants -p analysant-core --test-package analysant --re 'identity.rs:2[2-9][0-9]:' --no-shuffle -j 1 --timeout 120`, through `tools/build-slot.py`, jobs = 1, output `C:/Projects/analysant-mut-out-step2`, on branch `triage-gaps` at 2fd3992. Baseline 12 s build + 2 s test. **22 mutants: 19 caught, 3 missed.** Missed: `identity.rs:252:44` (a real gap, see the correction above) and `pack.rs:251`, `252` (not identity code; the anchor matched them, and this command does not run `analysant-core`'s own tests, where their span test lives, so these two are an artifact of the command; verify3 above shows `252` caught and `251` equivalent). Not shown to be killed by the proptest alone: which of the 19 the properties killed was not measured.
+
+## Tests for analysant-pragmatic and analysant-semantic: known-bad by hand
+
+Three mutants applied by hand in a throwaway worktree (not by cargo-mutants), reverted and removed afterwards:
+- `pragmatic` `lib.rs`: the rule name `"modal"` changed to `"modals"`, and the date dash check `w[4] == '-'` changed to `'/'`. Failing tests, by name: `a_date_is_four_two_two_digits_with_dashes`, `a_date_makes_a_list_item_a_report`, `a_directive_prefix_a_modal_and_a_leading_imperative_each_direct`, `a_status_marker_or_date_makes_a_name_a_report` (29 passed, 4 failed).
+- `semantic` `lib.rs`: the active-concept filter `c.status == Status::Active` widened to `c.status != Status::Retired` (a proposed concept then resolves). Run on its own so the red in pragmatic cannot hide it: the new integration test `a_retired_or_proposed_concept_is_not_resolved` fails (18 passed, 1 failed), and so does the unit test `a_later_layer_replaces_a_concept_whole_and_proposed_entries_do_nothing`.
+Mutation runs over both crates (`--test-package` of their own tests and `analysant`) are queued and have no result yet.
+
+## Run 5: verify4 (42 mutants, `analysant-core`), 2026-12-21
+
+`cargo mutants -j 1` from `analysant-wt-step2`, target dir and output `C:/Projects/analysant-mut-out-verify4`; baseline 15 s build + 2.3 s test; 20 s automatic timeout. 42 tested: 35 caught, 7 missed, 0 timeouts. `identity.rs:252` is now caught.
+Missed, all already dispositioned in the sections above except one: `markdown.rs` 187:78, 190:43, 201:78 `<=`, 204:43, `ledger_file.rs:410:27`, `pack.rs:251` (equivalent or unobservable, as recorded). New variant: `markdown.rs:201:78` `<` to `==` in `is_table_separator`. It is observable: a one-character `|` line after the first line reaches the check from `parse` (line 35) and the mutant slices `[1..0]`. Test `a_lone_pipe_after_the_first_line_is_not_a_separator_and_not_a_panic` (`mutation_triage.rs`); known-bad by hand: with `== 2` it fails with a panic at `markdown.rs:204`, and passes on the real code.
+
+## Run 6: `analysant-lexical` (64 mutants), 2026-12-21
+
+`cargo mutants -p analysant-lexical -j 1`, output `C:/Projects/analysant-mut-out-lexical`; baseline 14 s build + 1.0 s test; 20 s automatic timeout. 64 tested: 31 caught, 1 missed, 11 unviable, 21 timeouts.
+- Missed: `alias.rs:125:5` `tokenize -> vec![]`. Test `tokenize_returns_the_words_of_the_whole_text` (`analysant-lexical/src/lib.rs`); known-bad by hand (an early `return vec![]`): fails at `lib.rs:32`; passes on the real code.
+- 21 timeouts, **unconfirmed**. The baseline test takes 1 s, so a 20 s limit is 20 times the baseline, but several are constant replacements (`lookup -> vec![]`, `is_empty -> true`, `population -> 0`) that cannot loop, so a hang is not the explanation. They count as caught only after the rerun at 120 s (`mut-rerun3.log`, output `C:/Projects/analysant-mut-out-rerun3`, queued): `alias.rs` 107:23, 109:24, 127:13, 128:13, 45:32, 74:9 (two), 90:27; `index.rs:47:9` (two); `lookup.rs` 20:5, 24:14, 24:19, 24:24 (three), 32:48 (two); `matching.rs:50:18` (three).
 
 ## Next
 Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.

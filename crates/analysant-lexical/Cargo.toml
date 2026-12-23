@@ -12,4 +12,4 @@ readme.workspace = true
 authors.workspace = true
 
 [dependencies]
-analysant-core = { path = "../analysant-core", version = "0.4.4" }
+analysant-core = { path = "../analysant-core", version = "0.4.5" }

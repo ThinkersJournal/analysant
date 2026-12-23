@@ -17,3 +17,30 @@ Discrepancy found and fixed: the README said the contradiction lens is retired a
 `Analysed`, and `crates/analysant/tests/cli.rs` (the "silence is not clean" test, line 351) pins the header. The README now says the lens still runs
 and is listed as analysed, that its findings carry no accuracy claim, and that a switch to turn it off is not built.
 Also fixed: the README status line said 0.3.x; now 0.4.x.
+
+## Crate list (2026-12-21, main 860e5a1)
+
+The README names 13 crates; the workspace has the same 13 (`crates/*/Cargo.toml` names); `cargo search` finds all 13 on crates.io at 0.3.4. No crate is missing from either side.
+
+## Cold trials by fresh agents (2026-12-21)
+
+Three fresh Sonnet agents, README only plus the built binary, each on a small plan and notes (3, 5 and 5 lines). Guesses they reported:
+- Trial 1 (README before "Reading the output"): config file and its place, what a plan is, every header count, whether an empty table means clean, `n/a`, why a lone claim was withheld. Fixed by the "Reading the output" section.
+- Trial 2 (after it): the key rule, the `search`/`control`/`refs` columns, how to read a near-miss row. Fixed by the worked example.
+- Trial 3 (after that): no README gap left except that the output does not say WHICH claim was set aside (the header gives a count only); fixed afterwards: the findings output now names each set-aside claim (file, line, id, kind).
+
+## Trial 4 (after the set-aside listing)
+
+Fresh agent, README and binary only. It named both set-aside claims with their reasons and told the near miss ("ships"/"Ship") from the real gap. Three guesses remained: what `plan lines` counts, that matching has no stemming, and what `kind=report` means; the README now says each (checked against the code, `produce.rs` keeps every line of a plan file, blank ones too; my first wording said non-empty and was wrong, corrected before commit).
+
+## Trial 5 (final wording, binary built from 0bd8f89 plus the lexicon widening)
+
+Fresh agent. It read the output correctly: the two set-asides with their kinds, `plan lines 4` as every line of the plan, "ships" against "Ship" as a near miss, and the real gap. Two points it had to guess: what a near miss is (it called "Roll-out the new schema" a near miss for "Retire the old parser", which shares no word with it: wrong) and how a hyphen is handled in the key. The README now defines a near miss and says a hyphen splits a word. A sixth reading of that sentence is not run.
+
+## Trial 7 (README at 71bc1c3, new task): no guesses
+
+Fresh agent, README and binary only. It read both set-asides with their kinds, the near miss ("replacement" against "replace"), the two real gaps, `plan lines 4` and `claims 5` correctly, and reported no point where the README left it to guess. Guesses per reading: about 12, 8, 1, 3, 2, 1, 0 (trials 1 to 7). One clean reading is not proof; it is the stopping point asked for.
+
+## Trial 7 (README at 71bc1c3, new task): no guesses
+
+Fresh agent, README and binary only. It read both set-asides with their kinds, the near miss ("replacement" against "replace"), the two real gaps, `plan lines 4` and `claims 5` correctly, and reported no point where the README left it to guess. Guesses per reading, trials 1 to 7: about 12, 8, 1, 3, 2, 1, 0. One clean reading is not proof; it is the stopping point asked for.
