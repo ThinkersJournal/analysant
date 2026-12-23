@@ -34,6 +34,127 @@ mod tests {
         assert_eq!(toks[2].span.end, text.len());
     }
 
+    /// A pack that wraps English with its own lexicon and records the span every `tokenize` call is given.
+    struct Spy<'a>(
+        &'a English,
+        analysant_core::LexiconSet,
+        std::sync::Mutex<Vec<(usize, usize)>>,
+    );
+
+    impl analysant_core::LanguagePack for Spy<'_> {
+        fn id(&self) -> analysant_core::PackId {
+            self.0.id()
+        }
+        fn script_kind(&self) -> analysant_core::LanguageKind {
+            self.0.script_kind()
+        }
+        fn tokenize(&self, s: &analysant_core::Span, t: &str) -> Vec<Token> {
+            self.2.lock().expect("lock").push((s.start, s.end));
+            self.0.tokenize(s, t)
+        }
+        fn sentences(&self, t: &str) -> Vec<std::ops::Range<usize>> {
+            self.0.sentences(t)
+        }
+        fn normalizer(&self) -> &dyn analysant_core::Normalizer {
+            self.0.normalizer()
+        }
+        fn lexicons(&self) -> &analysant_core::LexiconSet {
+            &self.1
+        }
+        fn extract(&self, b: &analysant_core::Block) -> Vec<analysant_core::RawClaim> {
+            self.0.extract(b)
+        }
+    }
+
+    fn spy<'a>(en: &'a English, lexicon: &str, entries: &str) -> Spy<'a> {
+        let mut set = analysant_core::LexiconSet::default();
+        set.add_lexicon(lexicon, entries);
+        Spy(en, set, Default::default())
+    }
+
+    /// alias.rs:127:13 and :128:13 (lexical rerun, missed): `tokenize` hands the pack a span that starts at 0 and
+    /// ends at the end of the text. (The start mutant is equivalent: `Span::default().start` is 0.)
+    #[test]
+    fn tokenize_gives_the_pack_the_whole_text_as_its_span() {
+        let en = English::new();
+        let p = spy(&en, "x", "");
+        let _ = tokenize(&p, "multi path DAG");
+        assert_eq!(*p.2.lock().expect("lock"), [(0, 14)]);
+    }
+
+    /// alias.rs:45:32 `||` to `&&` (missed): a comment line with two phrases is a comment, not a group.
+    #[test]
+    fn a_comment_line_is_not_an_alias_group_even_with_two_phrases() {
+        let en = English::new();
+        assert!(AliasTable::parse(&en, "# multi path | graph\n").is_empty());
+        assert_eq!(
+            AliasTable::parse(&en, "multi path | graph\n")
+                .groups()
+                .len(),
+            1
+        );
+    }
+
+    /// alias.rs:74:9 `is_empty -> true` (missed): a table with a group is not empty.
+    #[test]
+    fn a_table_with_a_group_is_not_empty() {
+        let en = English::new();
+        assert!(!AliasTable::parse(&en, "multi path | graph\n").is_empty());
+        assert!(AliasTable::parse(&en, "").is_empty());
+    }
+
+    /// alias.rs:107:23 `i += advance` to `i *= advance` (missed): after a replacement the scan resumes after the
+    /// canonical words, not inside them. With alias `dag` and canonical `dag dag`, each original `dag` is replaced
+    /// once: two of them become four, never more.
+    #[test]
+    fn a_replacement_is_not_scanned_again_inside_its_own_canonical_words() {
+        let en = English::new();
+        let table = AliasTable::parse(&en, "dag dag | dag\n");
+        let got = table.canonicalize(&en, &nf(&en, "start dag dag"));
+        assert_eq!(got.form.key, "start dag dag dag dag");
+    }
+
+    /// index.rs:47:9 `population -> 0 / 1` (missed): the population is the number of entries.
+    #[test]
+    fn the_population_is_the_number_of_entries() {
+        let en = English::new();
+        let items = ["alpha beta", "gamma", "delta epsilon zeta"]
+            .iter()
+            .enumerate()
+            .map(|(i, t)| (i, nf(&en, t)))
+            .collect::<Vec<_>>();
+        assert_eq!(TermIndex::build("t", items).population(), 3);
+        assert_eq!(TermIndex::<usize>::build("t", Vec::new()).population(), 0);
+    }
+
+    /// lookup.rs:24:24 `>` to `>=` or `==` (missed): an entry that is the whole text is found.
+    #[test]
+    fn a_lexicon_entry_equal_to_the_whole_text_is_found() {
+        let en = English::new();
+        let p = spy(&en, "modals", "must not\n");
+        let hits = lookup(&p, "modals", &normalize(&p, "must not"));
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].span, 0..8);
+    }
+
+    /// lookup.rs:24:19 `||` to `&&` (missed): an entry with no word in it matches nothing and does not reach
+    /// `windows(0)`, which panics.
+    #[test]
+    fn a_lexicon_entry_without_words_matches_nothing() {
+        let en = English::new();
+        let p = spy(&en, "odd", "!!!\n");
+        assert!(lookup(&p, "odd", &normalize(&p, "anything at all")).is_empty());
+    }
+
+    /// matching.rs:50:18 `>` to `>=` or `==` (missed): a needle that is the whole haystack is found by a
+    /// sequence match.
+    #[test]
+    fn a_needle_equal_to_the_whole_haystack_matches_as_a_sequence() {
+        let en = English::new();
+        let hay = nf(&en, "multi path");
+        assert!(matches(&hay, &nf(&en, "multi path"), MatchMode::Sequence).is_some());
+    }
+
     #[test]
     fn subset_ignores_order_sequence_does_not() {
         let en = English::new();
