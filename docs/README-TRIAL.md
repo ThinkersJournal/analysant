@@ -36,3 +36,11 @@ Fresh agent, README and binary only. It named both set-aside claims with their r
 ## Trial 5 (final wording, binary built from 0bd8f89 plus the lexicon widening)
 
 Fresh agent. It read the output correctly: the two set-asides with their kinds, `plan lines 4` as every line of the plan, "ships" against "Ship" as a near miss, and the real gap. Two points it had to guess: what a near miss is (it called "Roll-out the new schema" a near miss for "Retire the old parser", which shares no word with it: wrong) and how a hyphen is handled in the key. The README now defines a near miss and says a hyphen splits a word. A sixth reading of that sentence is not run.
+
+## Trial 7 (README at 71bc1c3, new task): no guesses
+
+Fresh agent, README and binary only. It read both set-asides with their kinds, the near miss ("replacement" against "replace"), the two real gaps, `plan lines 4` and `claims 5` correctly, and reported no point where the README left it to guess. Guesses per reading: about 12, 8, 1, 3, 2, 1, 0 (trials 1 to 7). One clean reading is not proof; it is the stopping point asked for.
+
+## Trial 7 (README at 71bc1c3, new task): no guesses
+
+Fresh agent, README and binary only. It read both set-asides with their kinds, the near miss ("replacement" against "replace"), the two real gaps, `plan lines 4` and `claims 5` correctly, and reported no point where the README left it to guess. Guesses per reading, trials 1 to 7: about 12, 8, 1, 3, 2, 1, 0. One clean reading is not proof; it is the stopping point asked for.
