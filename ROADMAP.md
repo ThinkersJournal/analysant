@@ -9,6 +9,7 @@
 | Mutation runs over the other 12 crates, one file per run | not started | after the core verify runs; mutation slots |
 | Defect: pragmatic flagged a hyphenated noun phrase ("Add-on registry") as a fragment | fixed on branch (a preposition after the hyphen makes a compound noun); Gate A rows unchanged (`gate_v6_v7`, `gate_v8` pass) | PR |
 | Limit: "Clean-up the cache" reads as a name: `clean` cannot join the imperatives list while the engine source holds the literal "clean" (the worktree state; the denylist test forbids it) | roll, back, hand, up, out, off were added (Gate A unchanged); `clean` waits for that literal to move | PR |
+| Limit: a list item with a plain verb and a subject ("The scheduler stores jobs in memory.") is classed a directive and reported, not set aside as a description (seen by reader 6); the rule is the spike's, the effect of changing it on Gate A is unmeasured | not started: needs a rule and a Gate A measurement | PR |
 | Findings output names each set-aside claim (`# set aside:` header lines; JSONL `set_aside`) | done on branch; tests `crates/analysant/tests/set_aside.rs` (red before, green after) | PR |
 | Identity property tests (proptest) | merged (0.4.4); mutation check of the matching code done (`MUTATION-RECORD.md`) | none |
 | Publish 0.3.5+ (crates.io has 0.3.4) | waiting | PM publishes (daily) |
