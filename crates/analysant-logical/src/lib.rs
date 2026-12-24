@@ -1119,4 +1119,46 @@ mod tests {
             0
         );
     }
+
+    #[test]
+    fn the_missing_data_message_names_what_is_missing() {
+        let m = MissingData(vec!["a".into(), "b".into()]);
+        assert_eq!(
+            m.to_string(),
+            "the language pack lacks what the contradiction lens reads: a + b"
+        );
+    }
+
+    #[test]
+    fn a_version_is_v_then_digits_only() {
+        assert!(is_version("v0"));
+        assert!(is_version("v12"));
+        assert!(!is_version("v"));
+        assert!(!is_version("vx"));
+        assert!(!is_version("v1a"));
+        assert!(!is_version("x1"));
+        assert!(!is_version("12"));
+    }
+
+    #[test]
+    fn phrase_end_is_one_past_the_first_match() {
+        let t = ["a", "b", "c", "b", "c"];
+        assert_eq!(phrase_end(&t, "b c"), Some(3));
+        assert_eq!(phrase_end(&t, "a"), Some(1));
+        assert_eq!(phrase_end(&t, "c"), Some(3));
+        assert_eq!(phrase_end(&t, "a b c b c"), Some(5));
+        assert_eq!(phrase_end(&t, "a b c b c d"), None);
+        assert_eq!(phrase_end(&t, "z"), None);
+        assert_eq!(phrase_end(&t, ""), None);
+        assert_eq!(phrase_end(&[], "a"), None);
+    }
+
+    #[test]
+    fn a_standalone_word_is_a_whole_token_without_its_punctuation() {
+        assert!(contains_standalone_word("it never, ever fails", "never"));
+        assert!(contains_standalone_word("never", "never"));
+        assert!(!contains_standalone_word("it never-panics", "never"));
+        assert!(!contains_standalone_word("nevertheless", "never"));
+        assert!(!contains_standalone_word("it fails", "never"));
+    }
 }
