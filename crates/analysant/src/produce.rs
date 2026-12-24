@@ -436,78 +436,86 @@ pub fn produce(root: &Path, opts: &Options) -> Result<Production, ProduceError> 
         ))
     };
 
-    let lens = ContradictionLens::new(
-        &en,
-        LogicalConfig {
-            extra_pairing_stopwords: config.pairing_stopwords.clone(),
-            skip_name_claims: config.contradiction_skip_names,
-            require_denied_token: config.contradiction_require_denied_token,
-            generic_df_percent: config.contradiction_generic_df_percent,
-            min_shared_tokens: config.contradiction_min_shared_tokens,
-            strict: config.contradiction_strict,
-        },
-    )
-    .map_err(|e| ProduceError(e.to_string()))?;
-    let statements = contradiction::statements(&corpus, &lens);
-    let mut found = lens.find_contradictions(&statements, store.as_ref());
-    if config.contradiction_minimal_pair
-        && let Some(live) = &live
-    {
-        found.pairs.retain(|c| {
-            crate::round4::minimal_pair(
-                &en,
-                &c.negated.text,
-                c.negated_by.as_deref(),
-                &c.positive.text,
-                |neg_side| {
-                    !live.is_closed_doc(if neg_side {
-                        &c.negated.file
-                    } else {
-                        &c.positive.file
-                    })
-                },
-            )
-        });
-    }
-    let contradiction_lens = contradiction::spec().id;
-    for c in &found.pairs {
-        let key = format!("{}|{}", c.negated.id, c.positive.id);
-        rows.push(Row {
-            project: opts.project.clone(),
-            file: c.negated.file.clone(),
-            line: u32::try_from(c.negated.line).unwrap_or(u32::MAX),
-            lens: contradiction_lens.0.clone(),
-            kind: contradiction::spec().kinds[0].clone(),
-            id: FindingId::compute(
-                &contradiction_lens,
-                &contradiction::spec().kinds[0],
-                &[],
-                &key,
-            )
-            .0,
-            refs: format!("positive={}", c.positive.id),
-            search: format!(
-                "shared={};negated_by={}",
-                c.shared.join(","),
-                c.negated_by.as_deref().unwrap_or("negated")
-            ),
-            control: "-".into(),
-            text: format!(
-                "negated: {} || positive: {}",
-                c.negated.text, c.positive.text
-            ),
-        });
-    }
-    let cspec = contradiction::spec();
-    counts.insert(
-        (cspec.id.0.clone(), cspec.kinds[0].clone()),
-        found.pairs.len(),
-    );
-    let contradiction_status = LensStatus::Analysed(format!(
-        "pairs {}, suppressed {}",
-        found.pairs.len(),
-        found.suppressed.len()
-    ));
+    let contradiction_status = 'contradiction: {
+        if config.contradiction_disabled {
+            break 'contradiction LensStatus::NotAnalysed(
+                "switched off: `enabled = false` under [contradiction] in .analysant/project.toml"
+                    .into(),
+            );
+        }
+        let lens = ContradictionLens::new(
+            &en,
+            LogicalConfig {
+                extra_pairing_stopwords: config.pairing_stopwords.clone(),
+                skip_name_claims: config.contradiction_skip_names,
+                require_denied_token: config.contradiction_require_denied_token,
+                generic_df_percent: config.contradiction_generic_df_percent,
+                min_shared_tokens: config.contradiction_min_shared_tokens,
+                strict: config.contradiction_strict,
+            },
+        )
+        .map_err(|e| ProduceError(e.to_string()))?;
+        let statements = contradiction::statements(&corpus, &lens);
+        let mut found = lens.find_contradictions(&statements, store.as_ref());
+        if config.contradiction_minimal_pair
+            && let Some(live) = &live
+        {
+            found.pairs.retain(|c| {
+                crate::round4::minimal_pair(
+                    &en,
+                    &c.negated.text,
+                    c.negated_by.as_deref(),
+                    &c.positive.text,
+                    |neg_side| {
+                        !live.is_closed_doc(if neg_side {
+                            &c.negated.file
+                        } else {
+                            &c.positive.file
+                        })
+                    },
+                )
+            });
+        }
+        let contradiction_lens = contradiction::spec().id;
+        for c in &found.pairs {
+            let key = format!("{}|{}", c.negated.id, c.positive.id);
+            rows.push(Row {
+                project: opts.project.clone(),
+                file: c.negated.file.clone(),
+                line: u32::try_from(c.negated.line).unwrap_or(u32::MAX),
+                lens: contradiction_lens.0.clone(),
+                kind: contradiction::spec().kinds[0].clone(),
+                id: FindingId::compute(
+                    &contradiction_lens,
+                    &contradiction::spec().kinds[0],
+                    &[],
+                    &key,
+                )
+                .0,
+                refs: format!("positive={}", c.positive.id),
+                search: format!(
+                    "shared={};negated_by={}",
+                    c.shared.join(","),
+                    c.negated_by.as_deref().unwrap_or("negated")
+                ),
+                control: "-".into(),
+                text: format!(
+                    "negated: {} || positive: {}",
+                    c.negated.text, c.positive.text
+                ),
+            });
+        }
+        let cspec = contradiction::spec();
+        counts.insert(
+            (cspec.id.0.clone(), cspec.kinds[0].clone()),
+            found.pairs.len(),
+        );
+        LensStatus::Analysed(format!(
+            "pairs {}, suppressed {}",
+            found.pairs.len(),
+            found.suppressed.len()
+        ))
+    };
 
     // `--code` wins; otherwise the project file's `[code] dir`, read relative to the project root and
     // refused, naming it, when it is not a directory or not a git work tree (never a silent skip).
