@@ -2,6 +2,10 @@
 
 Entries are assembled from `changelog.d/` fragments (one per PR) at release time.
 
+## 0.4.6 - 2026-12-24 (allocated by pm-assist; tests and records only, not breaking)
+
+- Mutation tests and run-7 record for the lexical, pragmatic and semantic crates.
+
 ## 0.4.5 - 2026-12-23 (allocated by pm-assist; behaviour change in output and lexicons, not breaking)
 
 - **Changed:** the findings output names each set-aside claim; the pragmatic lens reads a particle after a hyphen as a noun ("Add-on registry"); lexicons gain roll, back, hand and up, out, off; tests, README "Reading the output" and mutation records.
