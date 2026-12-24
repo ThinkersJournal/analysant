@@ -179,4 +179,6 @@ fn the_header_the_readme_quotes_is_the_header_the_binary_prints() {
         out.lines().any(|l| l == quoted),
         "README quotes {quoted:?}; the binary printed:\n{out}"
     );
+    // The header is output only: running `findings` writes no ledger file.
+    assert!(!s.0.join(".analysant/ledger.jsonl").exists());
 }

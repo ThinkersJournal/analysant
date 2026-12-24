@@ -8,7 +8,7 @@
 //! reworded claim keeps its `unit`. A `revision` is the version of the claim's text: 1 when minted, 2 after the first
 //! rewording; a move or a removal carries the revision of the text it applies to (this example passes `2` by hand).
 //!
-//! The first line of the file is a `format` line, `{"type":"format","name":"analysant-ledger","version":1}`. On every other line, `unit` is the claim's
+//! The first line of the file is a `format` line, `{"type":"format","name":"analysant-ledger","version":1}`. Every line of the file, the format line included, ends in a newline, and no line is a `#` comment. On every other line, `unit` is the claim's
 //! identity, kept through rewording; `id` names that one event (a hash of its content), so each line has its own;
 //! `text_hash` is 16 hex digits of FNV-1a over the text. All three are made from content, with no counter or salt,
 //! so the same content gives the same values on every run; they are not cryptographic.
