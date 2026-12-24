@@ -135,5 +135,9 @@ All three: `cargo mutants -p <crate> --test-package <crate> -j 1 --timeout 120`,
 - **Pragmatic (21 misses; 25 mutants selected, 25 caught).** Nine unit tests in `analysant-pragmatic/src/lib.rs` (`mod tests`, on the private helpers): `fragment_reason` (version opening, adverb quantifier, sentence period), `is_per_fragment`, `ends_with_temporal_tail`, `strip_parentheticals`, `has_date`, `strip_leading_span` and `is_definition_head`. One expectation was wrong when first written (a close with nothing open is swallowed, not kept); the test now says so.
 - **Semantic (3 misses; 3 mutants selected, 2 caught).** `a_term_resolves_by_its_tokens_alone_or_by_its_key_alone` (`lib.rs:199:55`, built by hand because `normalize` drops a leading article before the tokens are stored) and `a_context_hands_the_pack_the_whole_text_as_its_span` (`:149:13`, a recording pack). **`lib.rs:148:13` (`start` deleted) is equivalent**, for the same reason as `alias.rs:127:13`. Reasoned, not proven.
 
+## Run 8: the six placeholder crates, 2026-12-24 (main 1678d9f)
+
+`cargo mutants -p <crate> --list` for each, with logical and rust as the positive controls (a count above 0 shows the query works): epistemic, temporal, deontic, discourse, ontological and structural list **0 mutants**; logical lists 188 and rust 385. The six have 2 lines of source each (a doc comment), no public item and no tests, so **0 mutants means nothing to mutate, not "mutation-clean"**. The ROADMAP names the condition that opens each one.
+
 ## Next
 The other ten crates, one per run, each on a committed SHA with a `--list` count above 0 as the control: epistemic, temporal, logical, deontic, discourse, ontological, structural, rust, analysant, and analysant-core outside the files already done. The `alias.rs:90:27` hang needs a longer-limit rerun to be confirmed.

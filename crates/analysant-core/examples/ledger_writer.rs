@@ -12,7 +12,8 @@
 //! identity, kept through rewording; `id` names that one event (a hash of its content), so each line has its own;
 //! `text_hash` is 16 hex digits of FNV-1a over the text. All three are made from content, with no counter or salt,
 //! so the same content gives the same values on every run; they are not cryptographic.
-//! The exact derivations (what each hash covers, byte by byte) are items 5 and 6 of `docs/LEDGER-WRITER-CONFORMANCE.md`.
+//! The exact derivations are in `docs/LEDGER-WRITER-CONFORMANCE.md`: item 5 for `unit`; item 6 for `id` and `text_hash`
+//! (FNV-1a 64, which parts, in which byte order).
 //! The output goes to stdout; a real tool writes the same lines to `.analysant/ledger.jsonl`.
 //!
 //! Run (from a clone of this repository; `cargo install analysant` does not install examples):
