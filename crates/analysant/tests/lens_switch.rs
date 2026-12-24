@@ -163,3 +163,20 @@ fn a_switch_that_is_not_true_or_false_is_refused_by_name() {
         "{err}"
     );
 }
+
+/// The README quotes the switched-off header between double backticks; the binary prints exactly that line.
+#[test]
+fn the_header_the_readme_quotes_is_the_header_the_binary_prints() {
+    let readme = include_str!("../../../README.md").replace("\r\n", "\n");
+    let start = readme
+        .find("The header then reads ``")
+        .expect("the README quotes the switched-off header")
+        + "The header then reads ``".len();
+    let quoted = &readme[start..start + readme[start..].find("``").expect("a closing span")];
+    let s = repo("quote", Some("[contradiction]\nenabled = false\n"));
+    let out = findings(&s.0);
+    assert!(
+        out.lines().any(|l| l == quoted),
+        "README quotes {quoted:?}; the binary printed:\n{out}"
+    );
+}
