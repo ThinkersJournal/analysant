@@ -225,10 +225,16 @@ fn a_term_resolves_by_its_tokens_alone_or_by_its_key_alone() {
     let named = |t: &NormalForm| matches!(s.resolve(t, &ctx), Resolution::Concept { .. });
     let mut by_tokens = nf(&en, "dag");
     by_tokens.key = "something else".into();
-    assert!(named(&by_tokens), "the tokens name the concept, the key does not");
+    assert!(
+        named(&by_tokens),
+        "the tokens name the concept, the key does not"
+    );
     let mut by_key = nf(&en, "dag");
     by_key.tokens.clear();
-    assert!(named(&by_key), "the key names the concept, the tokens do not");
+    assert!(
+        named(&by_key),
+        "the key names the concept, the tokens do not"
+    );
     let mut neither = nf(&en, "dag");
     neither.key = "something else".into();
     neither.tokens.clear();
