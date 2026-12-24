@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! A reference ledger writer: what a writing tool (EditAnt, SPEC-STEP1 1.9 "Ledger writer: EditAnt")
-//! does with this crate. It mints one claim with `content_id`, records a rewording, a move and a
-//! removal, and prints the file. The output is byte-for-byte
-//! `tests/fixtures/ledger-conformance/canonical.jsonl`; the test `ledger_conformance` holds it there.
+//! does with this crate. It is for the author of a tool that writes the ledger; it is not the plan check (for
+//! that, see "Install and try it" in the README).
 //!
-//! Run: `cargo run -p analysant-core --example ledger_writer`
+//! A *claim* is one statement the engine finds in a Markdown file. The *ledger* is `.analysant/ledger.jsonl`,
+//! an append-only file of events (`minted`, `revised`, `moved`, `gone`) that follows each claim through edits so a
+//! reworded claim keeps its id. A `revision` is the version of the claim's text: 1 when minted, 2 after the first
+//! rewording; a move or a removal carries the revision of the text it applies to (this example passes `2` by hand).
+//!
+//! The output goes to stdout; a real tool writes the same lines to `.analysant/ledger.jsonl`.
+//!
+//! Run (from a clone of this repository; `cargo install analysant` does not install examples):
+//! - `cargo run -p analysant-core --example ledger_writer`: one claim minted, reworded, moved and removed, plus
+//!   a second that stays, built by hand from the event constructors. The output is byte-for-byte
+//!   `tests/fixtures/ledger-conformance/canonical.jsonl`; the test `ledger_conformance` holds it there.
+//! - `... --example ledger_writer rewrite`: the path a real tool takes (`cycle` below: extract, `reidentify`,
+//!   append the events it proposes). Fixture: `rewrite.jsonl` in the same folder.
+//! - `... --example ledger_writer escaping`: how text with special characters is written. Fixture: `escaping.jsonl`.
 
 use analysant_core::identity::{IdentityParams, observations, reidentify};
 use analysant_core::ledger_file::{Event, UnitKindName, build, render, state};
