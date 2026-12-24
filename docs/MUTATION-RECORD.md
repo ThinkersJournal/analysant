@@ -139,5 +139,9 @@ All three: `cargo mutants -p <crate> --test-package <crate> -j 1 --timeout 120`,
 
 `cargo mutants -p <crate> --list` for each, with logical and rust as the positive controls (a count above 0 shows the query works): epistemic, temporal, deontic, discourse, ontological and structural list **0 mutants**; logical lists 188 and rust 385. The six have 2 lines of source each (a doc comment), no public item and no tests, so **0 mutants means nothing to mutate, not "mutation-clean"**. The ROADMAP names the condition that opens each one.
 
+### Run 8, analysant-logical (main 1678d9f, `--list` = 188)
+
+`cargo mutants -p analysant-logical -j 1`: **188 mutants, 120 caught, 61 missed, 7 unviable, 0 timeouts** (13 min; per-mutant build 2-3 s, test 0-1 s). 59 of the 61 misses are inside the retired contradiction lens (`ContradictionLens`: `generic_tokens`, `strict_sides`, `strict_shared`, `subject_tokens`, `context_of`, `split_contrast`, `statements_from_claims`, `statements_from_heading`, `same_family`, `strong_enough`, `sense_splits`, `find_contradictions`); the other 2 are `is_version` (3), `phrase_end` (3) and `contains_standalone_word` (2), plus `MissingData::fmt` (1). The crate's own tests do not pin these functions; Gate A runs them only through the `analysant` crate. **No test has been written for any of the 61 yet, so none counts as handled**; the list is in `analysant-mut-logical.log` beside the repo.
+
 ## Next
 The other ten crates, one per run, each on a committed SHA with a `--list` count above 0 as the control: epistemic, temporal, logical, deontic, discourse, ontological, structural, rust, analysant, and analysant-core outside the files already done. The `alias.rs:90:27` hang needs a longer-limit rerun to be confirmed.
