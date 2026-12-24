@@ -179,6 +179,15 @@ fn the_header_the_readme_quotes_is_the_header_the_binary_prints() {
         out.lines().any(|l| l == quoted),
         "README quotes {quoted:?}; the binary printed:\n{out}"
     );
-    // The header is output only: running `findings` writes no ledger file.
-    assert!(!s.0.join(".analysant/ledger.jsonl").exists());
+}
+
+/// The header is output only: running `findings` writes no ledger file (the README says the ledger never holds it).
+#[test]
+fn findings_writes_no_ledger_file() {
+    let s = repo("noledger", Some("[contradiction]\nenabled = false\n"));
+    let _ = findings(&s.0);
+    assert!(
+        !s.0.join(".analysant/ledger.jsonl").exists(),
+        "findings wrote a ledger file"
+    );
 }
