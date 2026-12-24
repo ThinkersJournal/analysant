@@ -61,3 +61,7 @@ A small model each, the full passage and no tools. Trial 10 is not called clean.
 ## Trial 12 (README and example at a488ea8): the two spelled-out lines only
 
 After the two lines were pinned by tests (`lens_switch.rs`, `example_header.rs`; one changed character fails each), a small model with no tools read only the two passages. It wrote the switched-off header line and the ledger's first line exactly, and listed no guess about the text of either. **Clean for the exact text of those two lines, and for nothing else.** It noted two things the passages do not say: whether the header is written into the ledger file or only printed (the header is part of the `findings` output, not the ledger), and whether a newline ends the format line (each ledger line ends in one). Neither was in the question; neither is changed here.
+
+## Trial 13 (702e2e2): the two sentences about the newline and the `#` line
+
+A small model with no tools read only the two sentences. It answered all three questions correctly (the findings header is never written to the ledger; a newline ends the format line; no ledger line starts with `#`) and listed one guess: whether the text matches the code. That is the part a reader cannot settle; the test `every_ledger_line_ends_in_a_newline_and_none_is_a_comment` pins it (dropping the newline, or prefixing a comment mark, each fail it). Clean for those two sentences, and for nothing else.
