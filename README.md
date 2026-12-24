@@ -60,7 +60,7 @@ Licence: MIT OR Apache-2.0.
 
 ## Known limits: the contradiction lens (slice 4)
 
-> **Retired (CireSnave, 2026-11-23).** The contradiction lens is no longer a shipped feature: Gate B rounds 3 and 4 judged 0 true findings of every row judged, so no accuracy is claimed for it. The code still runs it in every run (the output headers show `lens contradiction: analysed`), so ignore its findings, or switch it off with `enabled = false` under `[contradiction]` in `.analysant/project.toml` (the header then says `not analysed`, and the untasked check is unchanged). The code and the report (`docs/GATE-B-REPORT.md`) stay. The directed-but-untasked check continues only in its narrow form, `[untasked] absent_artifact = true`.
+> **Retired (CireSnave, 2026-11-23).** The contradiction lens is no longer a shipped feature: Gate B rounds 3 and 4 judged 0 true findings of every row judged, so no accuracy is claimed for it. The code runs it in every run unless you switch it off (the output headers show `lens contradiction: analysed`), so ignore its findings, or switch it off: in `.analysant/project.toml` at the root of the tree you analyse (create the file, or add the table to it if it exists) write `[contradiction]` and, under it, `enabled = false`. The header then reads `# lens contradiction: not analysed (switched off: ...)`, no contradiction row is written, and the untasked check is unchanged. The code and the report (`docs/GATE-B-REPORT.md`) stay. The directed-but-untasked check continues only in its narrow form, `[untasked] absent_artifact = true`.
 
 The seed sense table for the reference corpus reproduces the spike's triage; it is **seed-fit, not generalisation**:
 
