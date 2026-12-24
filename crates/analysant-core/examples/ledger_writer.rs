@@ -8,6 +8,8 @@
 //! reworded claim keeps its id. A `revision` is the version of the claim's text: 1 when minted, 2 after the first
 //! rewording; a move or a removal carries the revision of the text it applies to (this example passes `2` by hand).
 //!
+//! The first line of the file is a `format` line (name and version); an `id` and a `unit` are made from the claim's
+//! content, so the same content gives the same ids on every run, and `text_hash` is a hash of the claim's text.
 //! The output goes to stdout; a real tool writes the same lines to `.analysant/ledger.jsonl`.
 //!
 //! Run (from a clone of this repository; `cargo install analysant` does not install examples):
