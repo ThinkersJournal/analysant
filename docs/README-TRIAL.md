@@ -39,8 +39,10 @@ Fresh agent. It read the output correctly: the two set-asides with their kinds, 
 
 ## Trial 7 (README at 71bc1c3, new task): no guesses
 
-Fresh agent, README and binary only. It read both set-asides with their kinds, the near miss ("replacement" against "replace"), the two real gaps, `plan lines 4` and `claims 5` correctly, and reported no point where the README left it to guess. Guesses per reading: about 12, 8, 1, 3, 2, 1, 0 (trials 1 to 7). One clean reading is not proof; it is the stopping point asked for.
-
-## Trial 7 (README at 71bc1c3, new task): no guesses
-
 Fresh agent, README and binary only. It read both set-asides with their kinds, the near miss ("replacement" against "replace"), the two real gaps, `plan lines 4` and `claims 5` correctly, and reported no point where the README left it to guess. Guesses per reading, trials 1 to 7: about 12, 8, 1, 3, 2, 1, 0. One clean reading is not proof; it is the stopping point asked for.
+
+## Trials 8 and 9 (README and `ledger_writer.rs` at 1678d9f and ac63930): the first-use example for a writing tool
+
+Fresh agent each time, README and the example only, then it ran the example. Both runs exited 0 and the output matched the header (six lines: format, minted, revised, moved, gone, a second minted).
+- **Trial 8 (main 1678d9f):** about eight guesses. "Ledger" and "claim" were never defined; where the output goes; what revision 1 and 2 mean; which mode is the real tool path; where `canonical.jsonl` lives; that the example needs a clone while the README installs the command line only. It also said a developer after the plan check would not know the next step from this example, which is true: it is for a tool author.
+- **Trial 9 (ac63930, after the README and header fixes):** two guesses left (what the `format` line is, and whether the ids and `text_hash` are stable), both now stated in the header; and one README gap, that the status paragraph did not say which command runs the plan check, now pointed at the `findings` line.
