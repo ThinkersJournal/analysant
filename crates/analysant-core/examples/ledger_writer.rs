@@ -5,11 +5,14 @@
 //!
 //! A *claim* is one statement the engine finds in a Markdown file. The *ledger* is `.analysant/ledger.jsonl`,
 //! an append-only file of events (`minted`, `revised`, `moved`, `gone`) that follows each claim through edits so a
-//! reworded claim keeps its id. A `revision` is the version of the claim's text: 1 when minted, 2 after the first
+//! reworded claim keeps its `unit`. A `revision` is the version of the claim's text: 1 when minted, 2 after the first
 //! rewording; a move or a removal carries the revision of the text it applies to (this example passes `2` by hand).
 //!
-//! The first line of the file is a `format` line (name and version); an `id` and a `unit` are made from the claim's
-//! content, so the same content gives the same ids on every run, and `text_hash` is a hash of the claim's text.
+//! The first line of the file is a `format` line (name and version). On every other line, `unit` is the claim's
+//! identity, kept through rewording; `id` names that one event (a hash of its content), so each line has its own;
+//! `text_hash` is 16 hex digits of FNV-1a over the text. All three are made from content, with no counter or salt,
+//! so the same content gives the same values on every run; they are not cryptographic.
+//! The exact derivations (what each hash covers, byte by byte) are items 5 and 6 of `docs/LEDGER-WRITER-CONFORMANCE.md`.
 //! The output goes to stdout; a real tool writes the same lines to `.analysant/ledger.jsonl`.
 //!
 //! Run (from a clone of this repository; `cargo install analysant` does not install examples):

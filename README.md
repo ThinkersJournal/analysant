@@ -25,7 +25,7 @@ analysant findings . --plan ROADMAP.md   # one line per finding (tsv, or --forma
 analysant --help
 ```
 
-Two words the rest of this file uses: a **claim** is one statement the engine finds in a Markdown file (a list item, a bold phrase, a table cell), with an id made from its content; the **ledger** is `.analysant/ledger.jsonl`, an append-only file of events (`minted`, `revised`, `moved`, `gone`) that follows each claim through edits, so a reworded claim keeps its id. The command line above does not need a ledger. If you are writing a tool that writes one, start with the example `crates/analysant-core/examples/ledger_writer.rs`; it needs a clone of this repository (`cargo run -p analysant-core --example ledger_writer`), because `cargo install analysant` installs only the command line.
+Two words the rest of this file uses: a **claim** is one statement the engine finds in a Markdown file (a list item, a bold phrase, a table cell), with an id made from its content; the **ledger** is `.analysant/ledger.jsonl`, an append-only file of events (`minted`, `revised`, `moved`, `gone`) that follows each claim through edits, so a reworded claim keeps its unit id. The command line above does not need a ledger. If you are writing a tool that writes one, start with the example `crates/analysant-core/examples/ledger_writer.rs`; it needs a clone of this repository (`cargo run -p analysant-core --example ledger_writer`), because `cargo install analysant` installs only the command line.
 
 ### Reading the output
 
