@@ -50,4 +50,10 @@ Fresh agent each time, README and the example only, then it ran the example. Bot
 
 ## Trial 10 (README at f32a283): switching the contradiction lens off
 
-Fresh agent, README only. It found the sentence, wrote the right file and lines, and read that the untasked check is unchanged. Three guesses: what the header says after the switch beyond `not analysed`; whether to create the file or append to it; which directory holds it. The Retired note now says the file is `.analysant/project.toml` at the root of the analysed tree, to create or add the table to, and shows the header text. That wording is untrialled. The same note also said the lens "still runs in every run"; it now says unless switched off.
+Fresh agent, README only. It found the sentence, wrote the right file and lines, and read that the untasked check is unchanged. Three guesses: what the header says after the switch beyond `not analysed`; whether to create the file or append to it; which directory holds it. The Retired note now says the file is `.analysant/project.toml` at the root of the analysed tree, to create or add the table to, and shows the header text. That wording was then checked (trial 11, below). The same note also said the lens "still runs in every run"; it now says unless switched off.
+
+## Trial 11 (the two edits after trial 10, and the ledger pointer in full): two narrow checks, not clean
+
+A small model each, the full passage and no tools. Trial 10 is not called clean.
+- **Lens-switch note (README at f7bde9c):** it created the file at the root of the analysed tree, added the table beneath an existing `[untasked]` table, found the two passages consistent, and read the header as `not analysed (switched off: ...)`. Guess left: what follows "switched off:". Now spelled out in full (`enabled = false` under [contradiction] in .analysant/project.toml). Untrialled.
+- **ledger_writer header, read in full:** it named item 5 for `unit` and item 6 for `id` and `text_hash`, and read that the format line is exempt. Guess left: the format line's actual values. Now shown in the header. Untrialled. (An earlier doubt about "which line is the exception" came from an excerpt that cut the format-line sentence; the full paragraph does not have it.)
