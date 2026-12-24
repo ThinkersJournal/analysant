@@ -145,7 +145,30 @@ All three: `cargo mutants -p <crate> --test-package <crate> -j 1 --timeout 120`,
 
 ### Run 8, analysant-rust (main 1678d9f, `--list` = 385)
 
-`cargo mutants -p analysant-rust -j 1`: **385 mutants, 139 caught, 204 missed, 27 unviable, 15 timeouts** (78 min). The 204 misses by file: `comments.rs` 125, `pack.rs` 45, `index.rs` 23, `relate.rs` 9, `cfgeval.rs` 2. All 15 timeouts are in `comments.rs` (lines 17, 20, 21, 40, 43, 56, 63, 71, 90); the baseline was not timed for this crate, so **none of the 15 counts as detected**: they stay unconfirmed until a rerun at a longer limit with the baseline recorded. The crate has no `#[test]` in `src/` except one in `index.rs`; its tests are `tests/gate_rows.rs` (9) and `tests/shapes.rs` (16). **No test has been written for any of the 204 yet, so none counts as handled.** The full list is `analysant-mut-rust.log` beside the repo.
+`cargo mutants -p analysant-rust -j 1`: **385 mutants, 139 caught, 204 missed, 27 unviable, 15 timeouts** (78 min). The 204 misses by file: `comments.rs` 125, `pack.rs` 45, `index.rs` 23, `relate.rs` 9, `cfgeval.rs` 2. All 15 timeouts are in `comments.rs` (lines 17, 20, 21, 40, 43, 56, 63, 71, 90); the baseline was not timed for this crate, so **none of the 15 counts as detected**: they stay unconfirmed until a rerun at a longer limit with the baseline recorded. The crate has no `#[test]` in `src/` except one in `index.rs`; its tests are `tests/gate_rows.rs` (9) and `tests/shapes.rs` (16). **No test has been written for any of the 204 yet, so none counts as handled.**
+
+Triage by function, read from the log (the counts add to 204). **Reachability:** `RustPack` and `CodeIndex` are built in `analysant/src/produce.rs` on every findings run, and `comment_lines` is called from `index.rs:127` when the index is built, so none of these is dead code: the class for every row is *reachable, no test pins it yet*. Whether any single mutant is equivalent is not yet decided (that needs each mutant read against its function); none is called equivalent here.
+
+| file | function | misses |
+|---|---|---|
+| comments.rs | `skip_raw` | 33 |
+| comments.rs | `comment_lines` | 33 |
+| comments.rs | `skip_char_or_lifetime` | 23 |
+| comments.rs | `is_raw_start` | 21 |
+| comments.rs | `skip_string` | 15 |
+| pack.rs | `RustPack::code_reference` | 26 |
+| pack.rs | `tokenize` (4 + whole-body 1) | 5 |
+| pack.rs | `IdentNormalizer` (`fold_case` 2, `is_stopword` 1, `is_leading_article` 1) | 4 |
+| pack.rs | `is_cfg_not` | 2 |
+| pack.rs | `max_listed_sites`, `is_test_predicate`, `is_cfg_attribute`, `is_cfg_any` | 4 |
+| pack.rs | `sentences` (2), `extract`, `lexicons` (whole body) | 4 |
+| index.rs | `Walker::item` | 8 |
+| index.rs | `is_public`, `CodeIndex::code_reference` | 3 + 3 |
+| index.rs | `item_count`, `file_name` | 2 + 2 |
+| index.rs | `type_name`, `flatten`, `Walker::uses`, `CodeIndex::pack`, `file_count` | 5 |
+| relate.rs | `verdict` 4, `relate_words` 3, `counts` 1, `liveness` 1 | 9 |
+| cfgeval.rs | `split_commas`, `eval` | 2 |
+ The full list is `analysant-mut-rust.log` beside the repo.
 
 ## Next
 The other ten crates, one per run, each on a committed SHA with a `--list` count above 0 as the control: epistemic, temporal, logical, deontic, discourse, ontological, structural, rust, analysant, and analysant-core outside the files already done. The `alias.rs:90:27` hang needs a longer-limit rerun to be confirmed.
