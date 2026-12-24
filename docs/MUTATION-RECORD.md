@@ -122,5 +122,18 @@ Missed, all already dispositioned in the sections above except one: `markdown.rs
 - Missed: `alias.rs:125:5` `tokenize -> vec![]`. Test `tokenize_returns_the_words_of_the_whole_text` (`analysant-lexical/src/lib.rs`); known-bad by hand (an early `return vec![]`): fails at `lib.rs:32`; passes on the real code.
 - 21 timeouts, **unconfirmed**. The baseline test takes 1 s, so a 20 s limit is 20 times the baseline, but several are constant replacements (`lookup -> vec![]`, `is_empty -> true`, `population -> 0`) that cannot loop, so a hang is not the explanation. They count as caught only after the rerun at 120 s (`mut-rerun3.log`, output `C:/Projects/analysant-mut-out-rerun3`, queued): `alias.rs` 107:23, 109:24, 127:13, 128:13, 45:32, 74:9 (two), 90:27; `index.rs:47:9` (two); `lookup.rs` 20:5, 24:14, 24:19, 24:24 (three), 32:48 (two); `matching.rs:50:18` (three).
 
+## Run 7: lexical timeouts at 120 s, `analysant-pragmatic`, `analysant-semantic`, 2026-12-23 (main dc7aa17)
+
+All three: `cargo mutants -p <crate> --test-package <crate> -j 1 --timeout 120`, a single worktree at dc7aa17.
+- **Lexical rerun of run 6's 21 timeouts** (baseline 29.9 s build + 1.3 s test; limit 120 s, 90 times the baseline). Result: 8 caught, 12 missed, 1 timeout. The one timeout is `alias.rs:90:27` (`+=` to `*=`): the loop cannot end, and the baseline never hangs, but it **stays unconfirmed** until a rerun at a longer limit. The 12 misses were the constant and boundary mutants that a 20 s limit had hidden behind load.
+- **Pragmatic**: baseline 28.5 s build + 1.0 s test. 162 mutants: 123 caught, 21 missed, 18 unviable, 0 timeouts.
+- **Semantic**: baseline 28.0 s build + 2.4 s test. 72 mutants: 46 caught, 3 missed, 23 unviable, 0 timeouts.
+
+## Dispositions of run 7's 36 misses (tests committed; each mutant re-applied by `cargo mutants --re`, with a `--list` count above 0 as the control)
+
+- **Lexical (12 misses; 16 mutants selected, 15 caught).** Eight tests in `analysant-lexical/src/lib.rs`: a comment line with two phrases (`alias.rs:45:32`), `is_empty` with a group (`:74:9`), a replacement not rescanned inside its own words (`:107:23`), the span `tokenize` hands the pack (`:128:13`), the entry population (`index.rs:47:9`, both), an entry equal to the whole text and an entry with no words (`lookup.rs:24:19` and `:24:24`, both), a needle equal to the haystack (`matching.rs:50:18`, both). **`alias.rs:127:13` (`start` deleted) is equivalent**: `Span::default().start` is 0. Reasoned, not proven.
+- **Pragmatic (21 misses; 25 mutants selected, 25 caught).** Nine unit tests in `analysant-pragmatic/src/lib.rs` (`mod tests`, on the private helpers): `fragment_reason` (version opening, adverb quantifier, sentence period), `is_per_fragment`, `ends_with_temporal_tail`, `strip_parentheticals`, `has_date`, `strip_leading_span` and `is_definition_head`. One expectation was wrong when first written (a close with nothing open is swallowed, not kept); the test now says so.
+- **Semantic (3 misses; 3 mutants selected, 2 caught).** `a_term_resolves_by_its_tokens_alone_or_by_its_key_alone` (`lib.rs:199:55`, built by hand because `normalize` drops a leading article before the tokens are stored) and `a_context_hands_the_pack_the_whole_text_as_its_span` (`:149:13`, a recording pack). **`lib.rs:148:13` (`start` deleted) is equivalent**, for the same reason as `alias.rs:127:13`. Reasoned, not proven.
+
 ## Next
-Triage the missed lists (run 3: 17; run 4: 5; rerun: 11 incl. 3 of the same); add tests for the real gaps. Run the other crates one file per run.
+The other ten crates, one per run, each on a committed SHA with a `--list` count above 0 as the control: epistemic, temporal, logical, deontic, discourse, ontological, structural, rust, analysant, and analysant-core outside the files already done. The `alias.rs:90:27` hang needs a longer-limit rerun to be confirmed.

@@ -217,6 +217,69 @@ fn a_term_resolves_by_its_canonical_a_form_or_its_key_and_a_plain_concept_has_no
 }
 
 #[test]
+fn a_term_resolves_by_its_tokens_alone_or_by_its_key_alone() {
+    // semantic lib.rs:199 `||` to `&&`: the two arms are independent, so a form that matches by only one still resolves.
+    let en = English::new();
+    let s = load(&en, "concept dag\n");
+    let ctx = Context::default();
+    let named = |t: &NormalForm| matches!(s.resolve(t, &ctx), Resolution::Concept { .. });
+    let mut by_tokens = nf(&en, "dag");
+    by_tokens.key = "something else".into();
+    assert!(
+        named(&by_tokens),
+        "the tokens name the concept, the key does not"
+    );
+    let mut by_key = nf(&en, "dag");
+    by_key.tokens.clear();
+    assert!(
+        named(&by_key),
+        "the key names the concept, the tokens do not"
+    );
+    let mut neither = nf(&en, "dag");
+    neither.key = "something else".into();
+    neither.tokens.clear();
+    assert!(!named(&neither));
+}
+
+/// A pack that wraps English and records the span every `tokenize` call is given.
+struct Spy<'a>(&'a English, std::sync::Mutex<Vec<(usize, usize)>>);
+
+impl analysant_core::LanguagePack for Spy<'_> {
+    fn id(&self) -> analysant_core::PackId {
+        self.0.id()
+    }
+    fn script_kind(&self) -> analysant_core::LanguageKind {
+        self.0.script_kind()
+    }
+    fn tokenize(&self, s: &analysant_core::Span, t: &str) -> Vec<analysant_core::Token> {
+        self.1.lock().expect("lock").push((s.start, s.end));
+        self.0.tokenize(s, t)
+    }
+    fn sentences(&self, t: &str) -> Vec<std::ops::Range<usize>> {
+        self.0.sentences(t)
+    }
+    fn normalizer(&self) -> &dyn analysant_core::Normalizer {
+        self.0.normalizer()
+    }
+    fn lexicons(&self) -> &analysant_core::LexiconSet {
+        self.0.lexicons()
+    }
+    fn extract(&self, b: &analysant_core::Block) -> Vec<analysant_core::RawClaim> {
+        self.0.extract(b)
+    }
+}
+
+#[test]
+fn a_context_hands_the_pack_the_whole_text_as_its_span() {
+    // semantic lib.rs:149 (`end` deleted, missed). The `start` mutant (:148) is equivalent: `Span::default().start`
+    // is 0 (reasoned, not proven).
+    let en = English::new();
+    let spy = Spy(&en, Default::default());
+    let _ = Context::from_text(&spy, "multi path DAG");
+    assert_eq!(*spy.1.lock().expect("lock"), [(0, 14)]);
+}
+
+#[test]
 fn a_retired_or_proposed_concept_is_not_resolved() {
     let en = English::new();
     let ctx = Context::default();

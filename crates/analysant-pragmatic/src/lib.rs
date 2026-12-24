@@ -614,3 +614,153 @@ fn is_definition_head(text: &str) -> bool {
     }
     false
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use analysant_core::English;
+
+    fn lens(en: &English) -> PragmaticLens<'_> {
+        PragmaticLens::new(en, Config::default()).expect("English carries the lexicons")
+    }
+
+    fn words(text: &str) -> Vec<String> {
+        text.split(' ').map(str::to_string).collect()
+    }
+
+    #[test]
+    fn a_version_opening_needs_a_v_then_a_digit() {
+        let en = English::new();
+        let l = lens(&en);
+        assert_eq!(
+            l.fragment_reason("v2 release"),
+            Some("fragment: version opening")
+        );
+        // A second-character digit without the leading `v` is not a version (`&&` to `||` at the `nth(1)` test).
+        assert_ne!(
+            l.fragment_reason("h2 database"),
+            Some("fragment: version opening")
+        );
+        assert_ne!(
+            l.fragment_reason("very big"),
+            Some("fragment: version opening")
+        );
+    }
+
+    #[test]
+    fn an_adverb_suffix_opens_a_quantifier_only_when_it_stands_alone() {
+        let en = English::new();
+        let l = lens(&en);
+        assert_eq!(
+            l.fragment_reason("quickly"),
+            Some("fragment: quantifier opening")
+        );
+        assert_ne!(
+            l.fragment_reason("slowly growing memory"),
+            Some("fragment: quantifier opening")
+        );
+    }
+
+    #[test]
+    fn the_sentence_period_rule_needs_both_the_period_and_a_temporal_preposition() {
+        let en = English::new();
+        let l = lens(&en);
+        assert_ne!(
+            l.fragment_reason("cache lookup after cleanup"),
+            Some("fragment: sentence period")
+        );
+        assert_ne!(
+            l.fragment_reason("cache lookup."),
+            Some("fragment: sentence period")
+        );
+    }
+
+    #[test]
+    fn per_alone_is_not_a_fragment_and_per_with_a_second_word_is_read() {
+        let en = English::new();
+        let l = lens(&en);
+        assert!(
+            !l.is_per_fragment(&words("per")),
+            "one word: nothing to read, no panic"
+        );
+        assert!(
+            l.is_per_fragment(&words("per running")),
+            "two words: the second is read"
+        );
+        // A gerund that is not a participle, and a participle that is not a gerund, each make a fragment.
+        assert!(l.is_per_fragment(&words("per ring")));
+        assert!(l.is_per_fragment(&words("per built")));
+        assert!(!l.is_per_fragment(&words("per tier")));
+        assert!(!l.is_per_fragment(&words("per tier memory")));
+        assert!(l.is_per_fragment(&words("per tier memory at")));
+    }
+
+    #[test]
+    fn a_temporal_tail_is_read_from_the_end_of_the_words() {
+        let en = English::new();
+        let l = lens(&en);
+        assert!(l.ends_with_temporal_tail(&words("at startup")));
+        assert!(l.ends_with_temporal_tail(&words("the cache is warmed at startup")));
+        assert!(l.ends_with_temporal_tail(&words("a b c at startup")));
+        assert!(!l.ends_with_temporal_tail(&words("at startup then more")));
+    }
+
+    #[test]
+    fn parentheticals_are_removed_whole_and_text_after_them_is_kept() {
+        assert_eq!(strip_parentheticals("keep (drop) keep"), "keep  keep");
+        assert_eq!(strip_parentheticals("a (b (c) d) e"), "a  e");
+        // A close with nothing open is swallowed, not kept.
+        assert_eq!(strip_parentheticals("a) b"), "a b");
+    }
+
+    #[test]
+    fn a_date_is_four_two_two_digits_with_hyphens() {
+        assert!(has_date("on 2026-12-23 it"));
+        for no in [
+            "2026xxxxxx",
+            "xxxx-12-23",
+            "2026-12xxxx",
+            "2026-xx-23",
+            "2026x12-23",
+            "2026-12x23",
+            "2026-1-23x",
+            "20x6-12-23",
+            "2026-12-2x",
+        ] {
+            assert!(!has_date(no), "{no}");
+        }
+    }
+
+    #[test]
+    fn a_leading_span_is_stripped_unless_it_is_a_definition_head() {
+        assert_eq!(strip_leading_span("**term** plain rest"), "plain rest");
+        assert_eq!(strip_leading_span("`term` plain rest"), "plain rest");
+        assert_eq!(strip_leading_span("**term**: gloss"), "**term**: gloss");
+        assert_eq!(strip_leading_span("**term**. gloss"), "**term**. gloss");
+        assert_eq!(strip_leading_span("**term.** gloss"), "**term.** gloss");
+        // A parenthetical gloss keeps the span; a `(see ...)` reference and an empty paren do not.
+        assert_eq!(
+            strip_leading_span("**term** (a gloss) rest"),
+            "**term** (a gloss) rest"
+        );
+        assert_eq!(
+            strip_leading_span("**term** (see other) rest"),
+            "(see other) rest"
+        );
+        assert_eq!(strip_leading_span("**term** ("), "(");
+    }
+
+    #[test]
+    fn a_definition_head_needs_prose_after_the_colon_or_period() {
+        assert!(is_definition_head("**term**: gloss"));
+        assert!(is_definition_head("**term**. gloss"));
+        assert!(!is_definition_head("**term**:"));
+        assert!(!is_definition_head("**term**."));
+        assert!(is_definition_head("**Name.** Info here"));
+        assert!(!is_definition_head("**Name.**"));
+        assert!(is_definition_head("**term** (a gloss): rest"));
+        assert!(!is_definition_head("**term** (see other)"));
+        assert!(is_definition_head("Name: gloss"));
+        assert!(!is_definition_head("Name:"));
+    }
+}
