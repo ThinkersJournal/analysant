@@ -47,5 +47,11 @@ fn every_ledger_line_ends_in_a_newline_and_none_is_a_comment() {
         include_str!("../examples/ledger_writer.rs")
             .contains("ends in a newline, and no line is a `#` comment")
     );
-    assert!(std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../README.md")).unwrap().contains("the ledger file never holds a `#` line"));
+    assert!(
+        std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../README.md")
+        )
+        .unwrap()
+        .contains("the ledger file never holds a `#` line")
+    );
 }
