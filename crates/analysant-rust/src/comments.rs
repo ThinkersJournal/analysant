@@ -152,8 +152,14 @@ mod tests {
 
     #[test]
     fn a_line_comment_is_reported_whole_with_its_line() {
-        assert_eq!(c("a // one\nb // two\n"), v(&[(1, "// one"), (2, "// two")]));
-        assert_eq!(c("x;// glued\ny/z // d\n"), v(&[(1, "// glued"), (2, "// d")]));
+        assert_eq!(
+            c("a // one\nb // two\n"),
+            v(&[(1, "// one"), (2, "// two")])
+        );
+        assert_eq!(
+            c("x;// glued\ny/z // d\n"),
+            v(&[(1, "// glued"), (2, "// d")])
+        );
         assert_eq!(c("a /= b\n/ x\n"), v(&[]));
         assert_eq!(c("// it's \"x\"\n"), v(&[(1, "// it's \"x\"")]));
         assert_eq!(c("//"), v(&[(1, "//")]));
@@ -173,10 +179,7 @@ mod tests {
             v(&[(1, " a"), (2, "b "), (2, "// z")])
         );
         // Quotes and slashes inside a block are text.
-        assert_eq!(
-            c("/* \" // */ // yes"),
-            v(&[(1, " \" // "), (1, "// yes")])
-        );
+        assert_eq!(c("/* \" // */ // yes"), v(&[(1, " \" // "), (1, "// yes")]));
     }
 
     #[test]
@@ -221,10 +224,7 @@ mod tests {
     fn a_character_literal_is_skipped_and_a_lifetime_is_not() {
         assert_eq!(c("let c = '\"'; // yes"), v(&[(1, "// yes")]));
         assert_eq!(c("let c = '\\n'; // yes"), v(&[(1, "// yes")]));
-        assert_eq!(
-            c("let c = '\\\\'; \"// no\"; // yes"),
-            v(&[(1, "// yes")])
-        );
+        assert_eq!(c("let c = '\\\\'; \"// no\"; // yes"), v(&[(1, "// yes")]));
         assert_eq!(c("'\\''; \"// no\"; // yes"), v(&[(1, "// yes")]));
         assert_eq!(
             c("fn f<'a>() {} // one\nlet c = 'x'; // two"),

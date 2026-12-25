@@ -16,7 +16,10 @@ fn index(files: &[(&str, &str)]) -> CodeIndex {
 #[test]
 fn the_index_counts_its_files_and_items_and_names_them() {
     let i = index(&[
-        ("a/src/lib.rs", "pub fn pick_route() {}\npub struct Cache;\n"),
+        (
+            "a/src/lib.rs",
+            "pub fn pick_route() {}\npub struct Cache;\n",
+        ),
         ("b/src/x.rs", "pub fn other() {}\n"),
     ]);
     assert_eq!(i.file_count(), 2);
@@ -69,7 +72,10 @@ fn a_dot_makes_a_field_read_and_no_other_punctuation_does() {
         "a/src/lib.rs",
         "pub struct S { pub val: u32 }\npub fn h(a: u32, val: u32) {}\n",
     )]);
-    assert_eq!(i.relate("val").reach, Some(Reach::Uncalled { test_uses: 0 }));
+    assert_eq!(
+        i.relate("val").reach,
+        Some(Reach::Uncalled { test_uses: 0 })
+    );
 }
 
 #[test]
@@ -111,7 +117,10 @@ fn uses_split_into_production_and_test_and_a_name_seen_only_in_tests_is_tests() 
     )]);
     let m = i.relate("go").mentions;
     assert_eq!((m.code_production, m.code_test), (1, 1));
-    let j = index(&[("a/src/lib.rs", "#[cfg(test)]\nmod t { pub fn helper() {} }\n")]);
+    let j = index(&[(
+        "a/src/lib.rs",
+        "#[cfg(test)]\nmod t { pub fn helper() {} }\n",
+    )]);
     assert_eq!(j.relate("helper").relation, Relation::Tests);
     let k = index(&[(
         "a/src/lib.rs",
@@ -137,7 +146,10 @@ fn a_shared_name_counts_every_other_production_definition() {
 #[test]
 fn identifiers_with_the_same_words_resolve_to_the_strongest_relation_then_the_first_name() {
     let words = ["pick".to_string(), "route".to_string()];
-    let i = index(&[("a/src/lib.rs", "pub fn pick_route() {}\npub struct PickRoute;\n")]);
+    let i = index(&[(
+        "a/src/lib.rs",
+        "pub fn pick_route() {}\npub struct PickRoute;\n",
+    )]);
     assert_eq!(i.relate_words(&words).query, "PickRoute");
     let j = index(&[(
         "a/src/lib.rs",
