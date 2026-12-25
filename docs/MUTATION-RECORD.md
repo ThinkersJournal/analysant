@@ -170,5 +170,10 @@ Triage by function, read from the log (the counts add to 204). **Reachability:**
 | cfgeval.rs | `split_commas`, `eval` | 2 |
  The full list is `analysant-mut-rust.log` beside the repo.
 
+### Run 8, analysant-rust: tests added after the run (branch head 42ff211, later commits may change counts)
+24 new tests: 7 in `comments.rs`, 7 in `pack.rs`, 10 in `tests/index_api.rs`. At 42ff211 `cargo test -p analysant-rust` passes them (lib 14, `index_api` 10, 0 failed). That shows they compile and agree with the code, not that they catch anything: each is counted as catching its mutant only once a hand break of that function has been seen failing it by name, and the rust mutation run has been repeated on a committed SHA (neither is recorded yet).
+
+The hand-break harness (13 breaks: each anchor must occur exactly once, the break is applied, the named test is run, the file is restored) is **not in this repository**. It is a private script kept at `C:/Projects/.lane-state/analysant-breaks2.py` on the maintainer's machine, so these rows cannot be rerun from the repo alone until it is moved here.
+
 ## Next
 The other ten crates, one per run, each on a committed SHA with a `--list` count above 0 as the control: epistemic, temporal, logical, deontic, discourse, ontological, structural, rust, analysant, and analysant-core outside the files already done. The `alias.rs:90:27` hang needs a longer-limit rerun to be confirmed.
