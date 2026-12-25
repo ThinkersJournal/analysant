@@ -12,6 +12,6 @@ readme.workspace = true
 authors.workspace = true
 
 [dependencies]
-analysant-core = { path = "../analysant-core", version = "0.4.6" }
-analysant-lexical = { path = "../analysant-lexical", version = "0.4.6" }
+analysant-core = { path = "../analysant-core", version = "0.4.7" }
+analysant-lexical = { path = "../analysant-lexical", version = "0.4.7" }
 semanticant-core = "0.1.2"
