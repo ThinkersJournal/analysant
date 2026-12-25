@@ -159,3 +159,16 @@ fn identifiers_with_the_same_words_resolve_to_the_strongest_relation_then_the_fi
     assert_eq!(v.query, "pick_route");
     assert_eq!(v.relation, Relation::Implements);
 }
+
+#[test]
+fn a_method_of_an_impl_for_a_reference_is_qualified_by_the_referenced_type() {
+    let i = index(&[(
+        "a/src/lib.rs",
+        "pub struct Foo;\npub trait Go { fn go(&self); }\nimpl Go for &Foo { fn go(&self) {} }\n",
+    )]);
+    assert!(
+        i.items().iter().any(|it| it.qualified == "Foo::go"),
+        "{:?}",
+        i.items().iter().map(|it| &it.qualified).collect::<Vec<_>>()
+    );
+}
