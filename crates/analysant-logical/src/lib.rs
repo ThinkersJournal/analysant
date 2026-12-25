@@ -1119,4 +1119,521 @@ mod tests {
             0
         );
     }
+
+    #[test]
+    fn the_missing_data_message_names_what_is_missing() {
+        let m = MissingData(vec!["a".into(), "b".into()]);
+        assert_eq!(
+            m.to_string(),
+            "the language pack lacks what the contradiction lens reads: a + b"
+        );
+    }
+
+    #[test]
+    fn a_version_is_v_then_digits_only() {
+        assert!(is_version("v0"));
+        assert!(is_version("v12"));
+        assert!(!is_version("v"));
+        assert!(!is_version("vx"));
+        assert!(!is_version("v1a"));
+        assert!(!is_version("x1"));
+        assert!(!is_version("12"));
+    }
+
+    #[test]
+    fn phrase_end_is_one_past_the_first_match() {
+        let t = ["a", "b", "c", "b", "c"];
+        assert_eq!(phrase_end(&t, "b c"), Some(3));
+        assert_eq!(phrase_end(&t, "a"), Some(1));
+        assert_eq!(phrase_end(&t, "c"), Some(3));
+        assert_eq!(phrase_end(&t, "a b c b c"), Some(5));
+        assert_eq!(phrase_end(&t, "a b c b c d"), None);
+        assert_eq!(phrase_end(&t, "z"), None);
+        assert_eq!(phrase_end(&t, ""), None);
+        assert_eq!(phrase_end(&[], "a"), None);
+    }
+
+    #[test]
+    fn a_standalone_word_is_a_whole_token_without_its_punctuation() {
+        assert!(contains_standalone_word("it never, ever fails", "never"));
+        assert!(contains_standalone_word("never", "never"));
+        assert!(!contains_standalone_word("it never-panics", "never"));
+        assert!(!contains_standalone_word("nevertheless", "never"));
+        assert!(!contains_standalone_word("it fails", "never"));
+    }
+
+    fn claim_statement(
+        l: &ContradictionLens<'_>,
+        file: &str,
+        text: &str,
+        section: &str,
+    ) -> Statement {
+        let mut s = statement(l, file, 1, text);
+        s.section = section.into();
+        s.source = StatementSource::Claim(Form::Sentence);
+        s.context = l.context_of(text, section);
+        s
+    }
+
+    fn in_section(l: &ContradictionLens<'_>, mut s: Statement, section: &str) -> Statement {
+        s.section = section.into();
+        s.context = l.context_of(&s.text, section);
+        s
+    }
+
+    #[test]
+    fn a_token_is_generic_only_above_the_percent_of_files() {
+        let en = English::new();
+        let l = ContradictionLens::new(
+            &en,
+            Config {
+                generic_df_percent: Some(50),
+                ..Config::default()
+            },
+        )
+        .expect("data");
+        let s = [
+            statement(&l, "a.md", 1, "Scheduler cancellation"),
+            statement(&l, "b.md", 1, "Scheduler retries"),
+        ];
+        let g = l.generic_tokens(&s);
+        assert!(g.contains("scheduler"), "2 of 2 files is above 50%");
+        assert!(
+            !g.contains("cancellation"),
+            "1 of 2 files is exactly 50%, not above it"
+        );
+        assert!(lens(&en).generic_tokens(&s).is_empty());
+    }
+
+    #[test]
+    fn strict_sides_needs_two_full_claims_and_the_denied_word_exactly_in_the_positive() {
+        let en = English::new();
+        let l = lens(&en);
+        let neg = claim_statement(
+            &l,
+            "a.md",
+            "Cancellation is not supported for scheduler workers",
+            "",
+        );
+        let denied = l.denied_token(&neg).expect("the denied word");
+        let pos = claim_statement(
+            &l,
+            "b.md",
+            &format!("The {denied} accepts cancellation requests from every client"),
+            "",
+        );
+        assert!(l.strict_sides(&neg, &pos));
+        // The positive side lacks the denied word.
+        let without = claim_statement(
+            &l,
+            "b.md",
+            "Requests under heavy load are handled safely always",
+            "",
+        );
+        assert!(!l.strict_sides(&neg, &without));
+        // The positive side is not a full claim (under six words) though it carries the word.
+        let short = claim_statement(&l, "b.md", &format!("{denied} works"), "");
+        assert!(!l.strict_sides(&neg, &short));
+        // The negated side is not a full claim.
+        let short_neg = claim_statement(&l, "a.md", "Not supported scheduler", "");
+        assert!(l.denied_token(&short_neg).is_some());
+        assert!(!l.strict_sides(&short_neg, &pos));
+        // A heading is not a full claim either.
+        let mut heading = pos.clone();
+        heading.source = StatementSource::Heading;
+        assert!(!l.strict_sides(&neg, &heading));
+    }
+
+    #[test]
+    fn strict_shared_needs_two_exact_shared_words_and_a_shared_heading_word() {
+        let en = English::new();
+        let l = lens(&en);
+        let shared = vec!["scheduler".to_string(), "cancellation".to_string()];
+        let none = HashSet::new();
+        let neg = claim_statement(
+            &l,
+            "a.md",
+            "Scheduler cancellation is not supported by queue workers",
+            "Queue handling",
+        );
+        let pos = claim_statement(
+            &l,
+            "b.md",
+            "Scheduler cancellation requests are accepted by queue workers",
+            "Queue handling",
+        );
+        assert!(l.strict_shared(&neg, &pos, &shared, &none));
+        // One of the two shared words is only a prefix match on the positive side ("cancelling").
+        let one = claim_statement(
+            &l,
+            "b.md",
+            "Scheduler cancelling requests are accepted by queue workers",
+            "Queue handling",
+        );
+        assert!(!l.strict_shared(&neg, &one, &shared, &none));
+        // No heading word in common.
+        let apart = in_section(&l, pos.clone(), "Other topic");
+        assert!(!l.strict_shared(&neg, &apart, &shared, &none));
+    }
+
+    #[test]
+    fn a_two_letter_word_is_a_subject_token() {
+        let en = English::new();
+        assert_eq!(
+            lens(&en).subject_tokens("db scheduler"),
+            vec!["db", "scheduler"]
+        );
+    }
+
+    #[test]
+    fn a_context_carries_its_text_and_its_section() {
+        let en = English::new();
+        let c = lens(&en).context_of("alpha beta", "gamma");
+        assert_ne!(
+            format!("{c:?}"),
+            format!("{:?}", analysant_semantic::Context::default())
+        );
+        assert!(format!("{c:?}").contains("gamma"));
+    }
+
+    #[test]
+    fn a_contrast_splits_into_asserted_and_denied_and_a_deferral_does_not() {
+        let en = English::new();
+        let l = lens(&en);
+        assert_eq!(
+            l.split_contrast("Cancellation, not retries"),
+            Some(("Cancellation".to_string(), "retries".to_string()))
+        );
+        assert_eq!(
+            l.split_contrast("Cancellation; not retries"),
+            Some(("Cancellation".to_string(), "retries".to_string()))
+        );
+        assert_eq!(l.split_contrast("Cancellation without a contrast"), None);
+        assert_eq!(l.split_contrast("Cancellation, not yet retries"), None);
+        // An empty side is no contrast.
+        assert_eq!(l.split_contrast(", not retries"), None);
+        assert_eq!(l.split_contrast("Cancellation, not "), None);
+    }
+
+    #[test]
+    fn a_heading_gives_one_statement_or_two_for_a_contrast_and_drops_an_empty_subject() {
+        let en = English::new();
+        let l = lens(&en);
+        let h = |t: &str| l.statements_from_heading("f.md", 3, t, "Top");
+        let two = h("Cancellation, not retries");
+        assert_eq!(two.len(), 2);
+        assert_eq!(two[0].id, "f.md:3#assert");
+        assert_eq!(two[0].subject, vec!["cancellation"]);
+        assert_eq!(two[0].polarity, Polarity::Positive);
+        assert_eq!(two[1].id, "f.md:3#deny");
+        assert_eq!(two[1].subject, vec!["retries"]);
+        assert_eq!(two[1].polarity, Polarity::Negated);
+        assert_eq!(two[1].negated_by.as_deref(), Some("contrast"));
+        assert!(two.iter().all(|s| s.source == StatementSource::Heading
+            && s.file == "f.md"
+            && s.line == 3
+            && s.section == "Top"));
+        // A side with no subject is dropped, the other stays.
+        let denied_empty = h("Cancellation, not the");
+        assert_eq!(denied_empty.len(), 1);
+        assert_eq!(denied_empty[0].id, "f.md:3#assert");
+        let asserted_empty = h("The, not retries");
+        assert_eq!(asserted_empty.len(), 1);
+        assert_eq!(asserted_empty[0].id, "f.md:3#deny");
+        // A plain heading is one statement; one with no subject is none.
+        let plain = h("Scheduler cancellation is not supported");
+        assert_eq!(plain.len(), 1);
+        assert_eq!(plain[0].id, "f.md:3");
+        assert_eq!(plain[0].polarity, Polarity::Negated);
+        assert!(h("The").is_empty());
+    }
+
+    #[test]
+    fn a_short_word_is_a_family_only_by_a_plural_s() {
+        let en = English::new();
+        let l = lens(&en);
+        assert!(l.same_family("job", "jobs"));
+        assert!(l.same_family("jobs", "job"));
+        assert!(!l.same_family("job", "jobx"));
+        assert!(!l.same_family("job", "xobs"));
+        assert!(!l.same_family("job", "jobless"));
+        assert!(!l.same_family("job", "jobss"));
+        assert!(!l.same_family("job", "task"));
+    }
+
+    #[test]
+    fn a_shared_set_is_strong_by_one_long_token_or_by_two_tokens() {
+        let en = English::new();
+        let l = lens(&en);
+        let s = |v: &[&str]| v.iter().map(|t| t.to_string()).collect::<Vec<_>>();
+        assert!(l.strong_enough(&s(&["cancel"])));
+        assert!(l.strong_enough(&s(&["abc", "def"])));
+        assert!(!l.strong_enough(&s(&["abc"])));
+        assert!(!l.strong_enough(&s(&[])));
+    }
+
+    #[test]
+    fn a_word_common_to_the_corpus_does_not_carry_a_pair() {
+        let en = English::new();
+        let l = ContradictionLens::new(
+            &en,
+            Config {
+                generic_df_percent: Some(50),
+                ..Config::default()
+            },
+        )
+        .expect("data");
+        let s = [
+            statement(&l, "a.md", 1, "Cancellation scheduler is not supported"),
+            statement(&l, "b.md", 1, "Cancellation scheduler retries"),
+            statement(&l, "c.md", 1, "Retries"),
+            statement(&l, "d.md", 1, "Retries"),
+        ];
+        // "retries" is in 3 of 4 files, so generic; the pair's own shared words are not.
+        let f = l.find_contradictions(&s, None);
+        assert_eq!(f.pairs.len(), 1);
+        assert_eq!(f.pairs[0].positive.file, "b.md");
+    }
+
+    #[test]
+    fn of_two_positives_on_one_line_the_one_sharing_more_words_wins_and_a_tie_keeps_the_first() {
+        let en = English::new();
+        let l = lens(&en);
+        let neg = statement(
+            &l,
+            "a.md",
+            1,
+            "Cancellation queue scheduler is not supported",
+        );
+        let few = statement(&l, "b.md", 1, "Cancellation queue");
+        let many = statement(&l, "b.md", 1, "Cancellation queue scheduler retries");
+        let f = l.find_contradictions(&[neg, few, many], None);
+        assert_eq!(f.pairs.len(), 1);
+        assert_eq!(
+            f.pairs[0].positive.text,
+            "Cancellation queue scheduler retries"
+        );
+        assert_eq!(f.pairs[0].shared.len(), 3);
+        let neg = statement(&l, "a.md", 1, "Cancellation queue is not supported");
+        let first = statement(&l, "b.md", 1, "Cancellation queue");
+        let second = statement(&l, "b.md", 1, "Queue cancellation");
+        let f = l.find_contradictions(&[neg, first, second], None);
+        assert_eq!(f.pairs.len(), 1);
+        assert_eq!(f.pairs[0].positive.text, "Cancellation queue");
+    }
+
+    const SENSES: &str = "\
+# analysant-concepts v1
+concept budget
+sense budget-a | the alpha budget | cues: alpha
+sense budget-b | the beta budget | cues: beta
+
+concept limit
+sense limit-a | the alpha limit | cues: alpha
+sense limit-b | the beta limit | cues: beta
+
+concept quota
+sense quota-a | the alpha quota | cues: alpha
+sense quota-b | the beta quota | cues: beta
+
+concept cluster
+sense cluster-a | the alpha cluster | cues: alpha
+sense cluster-b | the beta cluster | cues: beta
+";
+
+    fn sense_store(en: &English) -> ConceptStore<'_> {
+        ConceptStore::load(
+            en,
+            &[analysant_semantic::LayerSource {
+                name: "t".into(),
+                text: SENSES.into(),
+            }],
+        )
+        .expect("loads")
+    }
+
+    #[test]
+    fn a_pair_whose_every_shared_word_is_a_different_sense_is_suppressed_with_the_reason() {
+        let en = English::new();
+        let l = lens(&en);
+        let store = sense_store(&en);
+        let neg = in_section(
+            &l,
+            statement(&l, "a.md", 1, "Budget is not supported"),
+            "alpha",
+        );
+        let pos = in_section(&l, statement(&l, "b.md", 1, "Budget limit"), "beta");
+        let f = l.find_contradictions(&[neg.clone(), pos.clone()], Some(&store));
+        assert_eq!(f.pairs.len(), 0);
+        assert_eq!(f.suppressed.len(), 1);
+        assert_eq!(f.suppressed[0].splits.len(), 1);
+        assert_eq!(f.suppressed[0].splits[0].token, "budget");
+        assert_eq!(f.suppressed[0].splits[0].rule, "different-senses");
+        // Positive control: without the store the same two statements pair.
+        assert_eq!(l.find_contradictions(&[neg, pos], None).pairs.len(), 1);
+    }
+
+    #[test]
+    fn a_pair_still_stands_when_the_words_left_after_the_splits_are_strong_enough() {
+        let en = English::new();
+        let l = lens(&en);
+        let store = sense_store(&en);
+        let neg = in_section(
+            &l,
+            statement(&l, "a.md", 1, "Budget scheduler is not supported"),
+            "alpha",
+        );
+        let pos = in_section(
+            &l,
+            statement(&l, "b.md", 1, "Budget scheduler limit"),
+            "beta",
+        );
+        let f = l.find_contradictions(&[neg, pos], Some(&store));
+        assert_eq!(f.pairs.len(), 1);
+        assert!(f.suppressed.is_empty());
+    }
+
+    #[test]
+    fn a_pair_that_stands_removes_the_suppressed_one_on_the_same_line() {
+        let en = English::new();
+        let l = lens(&en);
+        let store = sense_store(&en);
+        let neg = in_section(
+            &l,
+            statement(&l, "a.md", 1, "Budget cluster is not supported"),
+            "alpha",
+        );
+        let stands = statement(&l, "b.md", 1, "Budget cluster queue");
+        let split = in_section(&l, statement(&l, "b.md", 1, "Budget cluster"), "beta");
+        let f = l.find_contradictions(&[neg, stands, split], Some(&store));
+        assert_eq!(f.pairs.len(), 1);
+        assert_eq!(f.pairs[0].positive.text, "Budget cluster queue");
+        assert!(f.suppressed.is_empty());
+    }
+
+    #[test]
+    fn of_two_suppressed_candidates_on_one_line_the_wider_wins_and_a_tie_keeps_the_first() {
+        let en = English::new();
+        let l = lens(&en);
+        let store = sense_store(&en);
+        let beta = |t: &str| in_section(&l, statement(&l, "b.md", 1, t), "beta");
+        let neg = in_section(
+            &l,
+            statement(&l, "a.md", 1, "Budget limit quota is not supported"),
+            "alpha",
+        );
+        let f = l.find_contradictions(
+            &[
+                neg,
+                beta("Budget limit"),
+                beta("Budget limit quota cluster"),
+            ],
+            Some(&store),
+        );
+        assert_eq!(f.suppressed.len(), 1);
+        assert_eq!(
+            f.suppressed[0].pair.positive.text,
+            "Budget limit quota cluster"
+        );
+        assert_eq!(f.suppressed[0].pair.shared.len(), 3);
+        let neg = in_section(
+            &l,
+            statement(&l, "a.md", 1, "Budget limit is not supported"),
+            "alpha",
+        );
+        let f = l.find_contradictions(
+            &[neg, beta("Budget limit"), beta("Limit budget")],
+            Some(&store),
+        );
+        assert_eq!(f.suppressed.len(), 1);
+        assert_eq!(f.suppressed[0].pair.positive.text, "Budget limit");
+    }
+
+    #[test]
+    fn claims_become_statements_except_code_spans_reports_and_empty_subjects() {
+        let en = English::new();
+        let md = "# Plan\n\n## Scheduler\n\n- Cancellation of scheduler jobs is not supported in this release.\n- The retries queue drains in arrival order every second.\n";
+        let doc = analysant_core::extract_document(
+            &analysant_core::Markdown,
+            &en,
+            &mut analysant_core::Ledger::default(),
+            "a.md",
+            md,
+        );
+        let base: Vec<Claim> = doc
+            .claims
+            .iter()
+            .filter(|c| c.form == Form::ListItem)
+            .cloned()
+            .collect();
+        assert!(base.len() >= 2, "{} sentence claims", base.len());
+        fn at(claims: &[Claim]) -> Vec<Located<'_>> {
+            claims
+                .iter()
+                .map(|claim| Located {
+                    file: "a.md",
+                    section: "Scheduler",
+                    claim,
+                })
+                .collect()
+        }
+        let l = lens(&en);
+        let out = l.statements_from_claims(&at(&base));
+        assert_eq!(out.len(), base.len());
+        let denial = out
+            .iter()
+            .find(|s| s.text.contains("not supported"))
+            .expect("the denial");
+        assert_eq!(denial.polarity, Polarity::Negated);
+        assert_eq!(denial.file, "a.md");
+        assert_eq!(denial.section, "Scheduler");
+        assert_eq!(
+            denial.id,
+            format!("a.md:{}", denial.line),
+            "the id is file:line"
+        );
+        assert!(matches!(
+            denial.source,
+            StatementSource::Claim(Form::ListItem)
+        ));
+        // A code span is a code observation, not an assertion.
+        let mut span = base[0].clone();
+        span.form = Form::CodeSpan;
+        assert!(l.statements_from_claims(&at(&[span])).is_empty());
+        // A status report is temporal, not a position.
+        let mut report = base[0].clone();
+        report.kind = Kind::Report;
+        assert!(l.statements_from_claims(&at(&[report])).is_empty());
+        // A claim with no subject tokens is dropped.
+        let mut empty = base[0].clone();
+        empty.normal.key = "the".into();
+        assert!(l.statements_from_claims(&at(&[empty])).is_empty());
+        // A Name claim stays unless the lens is told to skip names.
+        let mut name = base[0].clone();
+        name.kind = Kind::Name;
+        assert_eq!(l.statements_from_claims(&at(&[name.clone()])).len(), 1);
+        let skipping = ContradictionLens::new(
+            &en,
+            Config {
+                skip_name_claims: true,
+                ..Config::default()
+            },
+        )
+        .expect("data");
+        assert!(skipping.statements_from_claims(&at(&[name])).is_empty());
+        assert_eq!(
+            skipping.statements_from_claims(&at(&base)).len(),
+            base.len()
+        );
+        // Polarity reads only the head window: a denial past the first words does not count.
+        let mut late = base[0].clone();
+        late.text = format!(
+            "{} {}",
+            "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi",
+            "but cancellation is not supported"
+        );
+        late.normal.key = "cancellation".into();
+        let s = l.statements_from_claims(&at(&[late]));
+        assert_eq!(s[0].polarity, Polarity::Positive);
+    }
 }

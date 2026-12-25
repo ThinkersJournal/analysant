@@ -137,3 +137,101 @@ pub(crate) fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !(c.is_alphanumeric() || c == '_'))
         .filter(|w| w.chars().count() >= 2)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn c(src: &str) -> Vec<(u32, String)> {
+        comment_lines(src)
+    }
+
+    fn v(rows: &[(u32, &str)]) -> Vec<(u32, String)> {
+        rows.iter().map(|(n, t)| (*n, (*t).to_string())).collect()
+    }
+
+    #[test]
+    fn a_line_comment_is_reported_whole_with_its_line() {
+        assert_eq!(
+            c("a // one\nb // two\n"),
+            v(&[(1, "// one"), (2, "// two")])
+        );
+        assert_eq!(
+            c("x;// glued\ny/z // d\n"),
+            v(&[(1, "// glued"), (2, "// d")])
+        );
+        assert_eq!(c("a /= b\n/ x\n"), v(&[]));
+        assert_eq!(c("// it's \"x\"\n"), v(&[(1, "// it's \"x\"")]));
+        assert_eq!(c("//"), v(&[(1, "//")]));
+    }
+
+    #[test]
+    fn a_block_comment_is_reported_per_line_without_its_delimiters() {
+        assert_eq!(
+            c("x /* a\nb */ y\n/* c */"),
+            v(&[(1, " a"), (2, "b "), (3, " c ")])
+        );
+        assert_eq!(c("x;/* c */"), v(&[(1, " c ")]));
+        assert_eq!(c("a */ b // x"), v(&[(1, "// x")]));
+        // After a multi-line block the line count carries on.
+        assert_eq!(
+            c("/* a\nb */ // z"),
+            v(&[(1, " a"), (2, "b "), (2, "// z")])
+        );
+        // Quotes and slashes inside a block are text.
+        assert_eq!(c("/* \" // */ // yes"), v(&[(1, " \" // "), (1, "// yes")]));
+    }
+
+    #[test]
+    fn block_comments_nest_and_may_be_left_open() {
+        assert_eq!(c("/* a /* b */ c */ d"), v(&[(1, " a  b  c ")]));
+        assert_eq!(c("/* abc"), v(&[(1, " abc")]));
+        assert_eq!(c("/* a\nb"), v(&[(1, " a"), (2, "b")]));
+    }
+
+    #[test]
+    fn a_comment_marker_inside_a_string_is_not_a_comment() {
+        assert_eq!(c("let s = \"a // no\nb\"; // yes\n"), v(&[(2, "// yes")]));
+        assert_eq!(c("let s = \"q\\\" // no\"; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("b\"// no\"; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("\"x\"\n// yes"), v(&[(2, "// yes")]));
+        assert_eq!(c("\"unterminated // no"), v(&[]));
+        assert_eq!(c("\"a\\"), v(&[]));
+    }
+
+    #[test]
+    fn a_comment_marker_inside_a_raw_string_is_not_a_comment() {
+        assert_eq!(c("r\"// no\"; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("r#\"a \" // no\"#; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("r##\"x\"# // no\"##; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("br\"// no\"; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("br#\"// no\"#; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("r\"a\nb\"; // yes"), v(&[(2, "// yes")]));
+        assert_eq!(c("r\"// no"), v(&[]));
+        assert_eq!(c("r\"// no\""), v(&[]));
+    }
+
+    #[test]
+    fn an_r_ending_a_longer_word_does_not_start_a_raw_string() {
+        assert_eq!(c("bar\"a\\\"b // no\"; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("x_r\"a\\\"b // no\"; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("let r = 1; // c"), v(&[(1, "// c")]));
+        assert_eq!(c("r#type // c"), v(&[(1, "// c")]));
+        assert_eq!(c("br // c"), v(&[(1, "// c")]));
+    }
+
+    #[test]
+    fn a_character_literal_is_skipped_and_a_lifetime_is_not() {
+        assert_eq!(c("let c = '\"'; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("let c = '\\n'; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("let c = '\\\\'; \"// no\"; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(c("'\\''; \"// no\"; // yes"), v(&[(1, "// yes")]));
+        assert_eq!(
+            c("fn f<'a>() {} // one\nlet c = 'x'; // two"),
+            v(&[(1, "// one"), (2, "// two")])
+        );
+        assert_eq!(c("let c = 'a'; let d = 'b'; // yes"), v(&[(1, "// yes")]));
+        // An escape that never closes ends at the end of the text.
+        assert_eq!(c("'\\x"), v(&[]));
+    }
+}

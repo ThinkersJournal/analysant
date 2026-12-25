@@ -1,0 +1,2 @@
+### Added
+- `[contradiction] enabled = false` in `.analysant/project.toml` switches the retired contradiction lens off: the output header then says `lens contradiction: not analysed (switched off ...)`, no contradiction row is written, and the untasked check is unchanged. The lens still runs by default, so nothing changes for a project that does not set it. A value that is not `true` or `false` is refused by name.

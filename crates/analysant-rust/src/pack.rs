@@ -323,3 +323,128 @@ impl LanguagePack for RustPack {
         Vec::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn r(text: &str) -> Option<String> {
+        RustPack::new().code_reference(text)
+    }
+
+    fn some(s: &str) -> Option<String> {
+        Some(s.to_string())
+    }
+
+    #[test]
+    fn a_marked_identifier_is_a_code_reference_and_a_bare_lowercase_word_is_not() {
+        assert_eq!(RustPack::new().path_separator(), "::");
+        assert_eq!(r("pick_route"), some("pick_route"));
+        assert_eq!(r("  pick_route  "), some("pick_route"));
+        assert_eq!(r("plan()"), some("plan"));
+        assert_eq!(r("plan"), None);
+        assert_eq!(r("Cache::resolve"), some("Cache::resolve"));
+        assert_eq!(r("PlanStore"), some("PlanStore"));
+        assert_eq!(r("cacheAble"), some("cacheAble"));
+        assert_eq!(r("aB"), some("aB"));
+        assert_eq!(r("Cache"), None);
+        assert_eq!(r("ABC"), None);
+        assert_eq!(r("Ab"), None);
+        assert_eq!(r("_x"), some("_x"));
+        assert_eq!(r("a1_b"), some("a1_b"));
+    }
+
+    #[test]
+    fn a_name_that_is_not_identifier_shaped_is_no_reference() {
+        for text in ["", "1abc_d", "a-b", "a$b_c", "a::", "::x", "a::1b", "a b_c"] {
+            assert_eq!(r(text), None, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn leading_crate_self_super_are_dropped_and_standard_library_paths_are_not_ours() {
+        assert_eq!(r("crate::cache::resolve"), some("cache::resolve"));
+        assert_eq!(r("self::x_y"), some("x_y"));
+        assert_eq!(r("super::super::Cache::get"), some("Cache::get"));
+        assert_eq!(r("crate::Cache"), None);
+        assert_eq!(r("crate"), None);
+        assert_eq!(r("std::fs::read"), None);
+        assert_eq!(r("crate::std::foo"), None);
+        assert_eq!(r("core::mem::swap"), None);
+        // A first segment that merely resembles a root is kept.
+        assert_eq!(r("stdx::read"), some("stdx::read"));
+        assert_eq!(r("alloc_all::go"), some("alloc_all::go"));
+    }
+
+    #[test]
+    fn identifiers_tokenize_to_their_words_with_spans_and_classes() {
+        let p = RustPack::new();
+        let text = "pick_route  Foo9 42 4a";
+        let span = Span {
+            start: 0,
+            end: text.len(),
+            line_start: 1,
+            line_end: 1,
+        };
+        let toks = p.tokenize(&span, text);
+        let rows: Vec<(&str, Range<usize>, &str, bool)> = toks
+            .iter()
+            .map(|t| {
+                (
+                    t.text.as_str(),
+                    t.span.clone(),
+                    t.norm.as_str(),
+                    t.class == TokenClass::Number,
+                )
+            })
+            .collect();
+        assert_eq!(
+            rows,
+            vec![
+                ("pick_route", 0..10, "pick route", false),
+                ("Foo9", 12..16, "foo9", false),
+                ("42", 17..19, "42", true),
+                ("4a", 20..22, "4a", false),
+            ]
+        );
+        assert!(p.tokenize(&span, "").is_empty());
+        assert!(p.tokenize(&span, " :: ").is_empty());
+    }
+
+    #[test]
+    fn an_item_is_one_sentence_and_empty_text_has_none() {
+        let p = RustPack::new();
+        assert_eq!(p.sentences("abc def"), vec![0..7]);
+        assert!(p.sentences("").is_empty());
+    }
+
+    #[test]
+    fn the_identifier_normalizer_lowercases_and_drops_nothing() {
+        let p = RustPack::new();
+        let n = p.normalizer();
+        assert_eq!(n.fold_case("PickRoute"), "pickroute");
+        assert!(!n.is_stopword("the"));
+        assert!(!n.is_leading_article("the"));
+    }
+
+    #[test]
+    fn the_pack_hands_out_its_own_lexicons_and_its_name_tables_answer_by_name() {
+        let p = RustPack::new();
+        assert!(!p.lexicons().entries("entry-points").is_empty());
+        assert!(p.is_test_attribute("test"));
+        assert!(!p.is_test_attribute("main"));
+        assert!(p.is_test_predicate("test"));
+        assert!(!p.is_test_predicate("main"));
+        assert!(p.is_cfg_attribute("cfg"));
+        assert!(!p.is_cfg_attribute("test"));
+        assert!(p.is_cfg_all("all"));
+        assert!(!p.is_cfg_all("any"));
+        assert!(p.is_cfg_any("any"));
+        assert!(!p.is_cfg_any("all"));
+        assert!(p.is_cfg_not("not"));
+        assert!(!p.is_cfg_not("all"));
+        assert!(p.is_entry_point("main"));
+        assert!(!p.is_entry_point("test"));
+        assert_eq!(p.max_listed_sites(), 8);
+    }
+}

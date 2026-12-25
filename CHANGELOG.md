@@ -2,6 +2,10 @@
 
 Entries are assembled from `changelog.d/` fragments (one per PR) at release time.
 
+## 0.4.7 - 2026-12-25 (allocated by pm-assist; additive, not breaking)
+
+- `[contradiction] enabled = false` in `.analysant/project.toml` switches the contradiction lens off (it still runs by default); tests for the logical and Rust crates with the run-8 mutation records.
+
 ## 0.4.6 - 2026-12-24 (allocated by pm-assist; tests and records only, not breaking)
 
 - Mutation tests and run-7 record for the lexical, pragmatic and semantic crates.

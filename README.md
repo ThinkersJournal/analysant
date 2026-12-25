@@ -11,7 +11,7 @@ languages, so text can be checked against code.
   `.analysant/ledger.jsonl` file format (read, merge, re-identify). A writing tool (EditAnt) is the ledger writer; its conformance kit is
   `docs/LEDGER-WRITER-CONFORMANCE.md`.
 - `analysant`: the findings producer and the `analysant` command line. The one check that has a measured result is the narrow untasked
-  check, `[untasked] absent_artifact = true`. The contradiction lens is **retired**: it still runs in every run and is listed in the output headers as `analysed`, but no accuracy is claimed for its findings and none should be acted on; there is not yet a switch to turn it off.
+  check, `[untasked] absent_artifact = true` (run it with the `findings` line under "Install and try it"). The contradiction lens is **retired**: it still runs unless you switch it off (`[contradiction] enabled = false` in `.analysant/project.toml`) and is listed in the output headers as `analysed` (`not analysed` when switched off), but no accuracy is claimed for its findings and none should be acted on.
 - Gate B (precision measured by blind judges) is reported in `docs/GATE-B-REPORT.md` and `docs/GATE-B-DRIFT.md`. It is a report, not a gate.
 - The other lens crates (`-lexical`, `-semantic`, `-pragmatic`, `-logical`, `-rust`, ...) are libraries in progress; several are placeholders.
   Their API may change in any 0.n minor release.
@@ -24,6 +24,8 @@ analysant counts .                       # counts per lens and kind, no paths or
 analysant findings . --plan ROADMAP.md   # one line per finding (tsv, or --format jsonl)
 analysant --help
 ```
+
+Two words the rest of this file uses: a **claim** is one statement the engine finds in a Markdown file (a list item, a bold phrase, a table cell), with an id made from its content; the **ledger** is `.analysant/ledger.jsonl`, an append-only file of events (`minted`, `revised`, `moved`, `gone`) that follows each claim through edits, so a reworded claim keeps its unit id. The command line above does not need a ledger. If you are writing a tool that writes one, start with the example `crates/analysant-core/examples/ledger_writer.rs`; it needs a clone of this repository (`cargo run -p analysant-core --example ledger_writer`), because `cargo install analysant` installs only the command line.
 
 ### Reading the output
 
@@ -58,7 +60,7 @@ Licence: MIT OR Apache-2.0.
 
 ## Known limits: the contradiction lens (slice 4)
 
-> **Retired (CireSnave, 2026-11-23).** The contradiction lens is no longer a shipped feature: Gate B rounds 3 and 4 judged 0 true findings of every row judged, so no accuracy is claimed for it. The code still runs it in every run (the output headers show `lens contradiction: analysed`), so ignore its findings; a switch to turn it off is not built yet. The code and the report (`docs/GATE-B-REPORT.md`) stay. The directed-but-untasked check continues only in its narrow form, `[untasked] absent_artifact = true`.
+> **Retired (CireSnave, 2026-11-23).** The contradiction lens is no longer a shipped feature: Gate B rounds 3 and 4 judged 0 true findings of every row judged, so no accuracy is claimed for it. The code runs it in every run unless you switch it off (the output headers show `lens contradiction: analysed`), so ignore its findings, or switch it off: in `.analysant/project.toml` at the root of the tree you analyse (create the file, or add the table to it if it exists) write `[contradiction]` and, under it, `enabled = false`. The header then reads ``# lens contradiction: not analysed (switched off: `enabled = false` under [contradiction] in .analysant/project.toml)``, no contradiction row is written, and the untasked check is unchanged. That header is part of the `findings` output only; the ledger file never holds a `#` line. The code and the report (`docs/GATE-B-REPORT.md`) stay. The directed-but-untasked check continues only in its narrow form, `[untasked] absent_artifact = true`.
 
 The seed sense table for the reference corpus reproduces the spike's triage; it is **seed-fit, not generalisation**:
 

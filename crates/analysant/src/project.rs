@@ -67,6 +67,9 @@ pub struct ProjectConfig {
     pub untasked_require_open_work: bool,
     /// `[contradiction] minimal_pair = true`: only a pair with the same head, verb and object, flipped by one negation (Gate B round 4).
     pub contradiction_minimal_pair: bool,
+    /// `[contradiction] enabled = false`: the retired lens is not run (the header says `not analysed`). Absent means it runs, as before;
+    /// the field is the inverse of the key so that the derived `Default` keeps it running.
+    pub contradiction_disabled: bool,
     /// `[untasked] live_open_boxes = true`: only an unticked box in a live document that names no existing file and is not half-covered by a plan line (Gate B round 4).
     pub untasked_live_open_boxes: bool,
     /// `[untasked] absent_artifact = true`: only an unticked box in a live document that names a file or symbol absent from the tree (Gate B round 5, the narrow check).
@@ -197,8 +200,16 @@ impl ProjectConfig {
                     "min_shared_tokens",
                     "strict",
                     "minimal_pair",
+                    "enabled",
                 ],
             )?;
+            cfg.contradiction_disabled = match t.get("enabled") {
+                Some(v) => match v.as_bool() {
+                    Some(b) => !b,
+                    None => return err("`enabled` in [contradiction] must be true or false"),
+                },
+                None => false,
+            };
             cfg.contradiction_minimal_pair = match t.get("minimal_pair") {
                 Some(v) => match v.as_bool() {
                     Some(b) => b,

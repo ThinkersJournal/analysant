@@ -135,5 +135,45 @@ All three: `cargo mutants -p <crate> --test-package <crate> -j 1 --timeout 120`,
 - **Pragmatic (21 misses; 25 mutants selected, 25 caught).** Nine unit tests in `analysant-pragmatic/src/lib.rs` (`mod tests`, on the private helpers): `fragment_reason` (version opening, adverb quantifier, sentence period), `is_per_fragment`, `ends_with_temporal_tail`, `strip_parentheticals`, `has_date`, `strip_leading_span` and `is_definition_head`. One expectation was wrong when first written (a close with nothing open is swallowed, not kept); the test now says so.
 - **Semantic (3 misses; 3 mutants selected, 2 caught).** `a_term_resolves_by_its_tokens_alone_or_by_its_key_alone` (`lib.rs:199:55`, built by hand because `normalize` drops a leading article before the tokens are stored) and `a_context_hands_the_pack_the_whole_text_as_its_span` (`:149:13`, a recording pack). **`lib.rs:148:13` (`start` deleted) is equivalent**, for the same reason as `alias.rs:127:13`. Reasoned, not proven.
 
+## Run 8: the six placeholder crates, 2026-12-24 (main 1678d9f)
+
+`cargo mutants -p <crate> --list` for each, with logical and rust as the positive controls (a count above 0 shows the query works): epistemic, temporal, deontic, discourse, ontological and structural list **0 mutants**; logical lists 188 and rust 385. The six have 2 lines of source each (a doc comment), no public item and no tests, so **0 mutants means nothing to mutate, not "mutation-clean"**. The ROADMAP names the condition that opens each one.
+
+### Run 8, analysant-logical (main 1678d9f, `--list` = 188)
+
+`cargo mutants -p analysant-logical -j 1`: **188 mutants, 120 caught, 61 missed, 7 unviable, 0 timeouts** (13 min; per-mutant build 2-3 s, test 0-1 s). 52 of the 61 misses are inside the retired contradiction lens (`ContradictionLens`: `generic_tokens`, `strict_sides`, `strict_shared`, `subject_tokens`, `context_of`, `split_contrast`, `statements_from_claims`, `statements_from_heading`, `same_family`, `strong_enough`, `sense_splits`, `find_contradictions`); the other 9 are `is_version` (3), `phrase_end` (3), `contains_standalone_word` (2) and `MissingData::fmt` (1). The crate's own tests do not pin these functions; Gate A runs them only through the `analysant` crate. **No test has been written for any of the 61 yet, so none counts as handled**; the list is in `analysant-mut-logical.log` beside the repo.
+
+### Run 8, analysant-rust (main 1678d9f, `--list` = 385)
+
+`cargo mutants -p analysant-rust -j 1`: **385 mutants, 139 caught, 204 missed, 27 unviable, 15 timeouts** (78 min). The 204 misses by file: `comments.rs` 125, `pack.rs` 45, `index.rs` 23, `relate.rs` 9, `cfgeval.rs` 2. All 15 timeouts are in `comments.rs` (lines 17, 20, 21, 40, 43, 56, 63, 71, 90). **Baseline** (from `outcomes.json` of this run): build 31.7 s, unmutated tests 1.32 s; **limit** cargo-mutants used: 120 s per test run (about 90 times the baseline), so the baseline never hangs. 14 of the 15 are index or loop arithmetic that stops the scan advancing (`i += 1` to `-=` or `*=`, `<` to `==` or `>`, `!=` to `==` in the scan loops, `skip_string` returning 0 or 1 so the caller rescans), which is a hang by reading; they count as detected, "reasoned, not proven". `is_raw_start` line 90 (`==` to `!=`) is **not explained by reading**: it stays unconfirmed until a rerun at a longer limit. The crate has no `#[test]` in `src/` except one in `index.rs`; its tests are `tests/gate_rows.rs` (9) and `tests/shapes.rs` (16). **No test has been written for any of the 204 yet, so none counts as handled.**
+
+Triage by function, read from the log (the counts add to 204). **Reachability:** `RustPack` and `CodeIndex` are built in `analysant/src/produce.rs` on every findings run, and `comment_lines` is called from `index.rs:127` when the index is built, so none of these is dead code: the class for every row is *reachable, no test pins it yet*. Whether any single mutant is equivalent is not yet decided (that needs each mutant read against its function); none is called equivalent here.
+
+| file | function | misses |
+|---|---|---|
+| comments.rs | `skip_raw` | 33 |
+| comments.rs | `comment_lines` | 33 |
+| comments.rs | `skip_char_or_lifetime` | 23 |
+| comments.rs | `is_raw_start` | 21 |
+| comments.rs | `skip_string` | 15 |
+| pack.rs | `RustPack::code_reference` | 26 |
+| pack.rs | `tokenize` (4 + whole-body 1) | 5 |
+| pack.rs | `IdentNormalizer` (`fold_case` 2, `is_stopword` 1, `is_leading_article` 1) | 4 |
+| pack.rs | `is_cfg_not` | 2 |
+| pack.rs | `max_listed_sites`, `is_test_predicate`, `is_cfg_attribute`, `is_cfg_any` | 4 |
+| pack.rs | `sentences` (2), `extract`, `lexicons` (whole body) | 4 |
+| index.rs | `Walker::item` | 8 |
+| index.rs | `is_public`, `CodeIndex::code_reference` | 3 + 3 |
+| index.rs | `item_count`, `file_name` | 2 + 2 |
+| index.rs | `type_name`, `flatten`, `Walker::uses`, `CodeIndex::pack`, `file_count` | 5 |
+| relate.rs | `verdict` 4, `relate_words` 3, `counts` 1, `liveness` 1 | 9 |
+| cfgeval.rs | `split_commas`, `eval` | 2 |
+ The full list is `analysant-mut-rust.log` beside the repo.
+
+### Run 8, analysant-rust: tests added after the run (branch head 42ff211, later commits may change counts)
+24 new tests: 7 in `comments.rs`, 7 in `pack.rs`, 10 in `tests/index_api.rs`. At 42ff211 `cargo test -p analysant-rust` passes them (lib 14, `index_api` 10, 0 failed). That shows they compile and agree with the code. Hand breaks at 42ff211 (scratch worktree, each anchor once, file restored): 13 of 13 failed their named test: `skip_string`, `is_raw_start`, `skip_raw`, `skip_char_or_lifetime`, `comment_lines` (line and block), `code_reference` (marked and external-roots), `tokenize` class, `sentences`, `IdentNormalizer::fold_case`, `is_cfg_not` and `max_listed_sites`. The index and relate functions are covered by `index_api` but have no hand break yet, and the rust mutation run has not been repeated on a committed SHA, so no mutant is yet counted as caught.
+
+The hand-break harness (13 breaks: each anchor must occur exactly once, the break is applied, the named test is run, the file is restored) is **not in this repository**. It is a private script kept at `C:/Projects/.lane-state/analysant-breaks2.py` on the maintainer's machine, so these rows cannot be rerun from the repo alone until it is moved here.
+
 ## Next
 The other ten crates, one per run, each on a committed SHA with a `--list` count above 0 as the control: epistemic, temporal, logical, deontic, discourse, ontological, structural, rust, analysant, and analysant-core outside the files already done. The `alias.rs:90:27` hang needs a longer-limit rerun to be confirmed.
