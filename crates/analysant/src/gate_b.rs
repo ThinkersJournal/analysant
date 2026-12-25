@@ -158,7 +158,7 @@ pub fn second_judge_selection(judged: usize, seed: u64) -> Vec<usize> {
 /// (CodeRipper's "about 7% (3/42)"). `None` for `n == 0`.
 #[must_use]
 pub fn rule_of_three_upper_bound(n: usize) -> Option<f64> {
-    (n > 0).then(|| 3.0 / n as f64)
+    (n > 0).then_some(3.0 / n as f64)
 }
 
 /// How many of two judges' verdicts agree, over the items both judged. The threshold below which the figure is void is
