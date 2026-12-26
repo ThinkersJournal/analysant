@@ -62,7 +62,13 @@ pub(crate) fn comment_lines(src: &str) -> Vec<(u32, String)> {
 fn skip_string(b: &[char], mut i: usize, line: &mut u32) -> usize {
     while i < b.len() {
         match b[i] {
-            '\\' => i += 2,
+            '\\' => {
+                // A backslash before a real newline (a string continuation) still ends a line.
+                if b.get(i + 1) == Some(&'\n') {
+                    *line += 1;
+                }
+                i += 2;
+            }
             '"' => return i + 1,
             '\n' => {
                 *line += 1;
@@ -255,5 +261,13 @@ mod tests {
         // forward would underflow here.
         assert_eq!(c("\"\\\" // no\"; // yes\n"), v(&[(1, "// yes")]));
         assert_eq!(c("let s = \"a\\\" // no\"; // yes\n"), v(&[(1, "// yes")]));
+    }
+
+    #[test]
+    fn a_backslash_newline_inside_a_string_still_counts_the_line() {
+        // Control: a plain newline inside a string is counted.
+        assert_eq!(c("let s = \"a\nb\"; // yes\n"), v(&[(2, "// yes")]));
+        // The same with a string continuation (a backslash, then a real newline).
+        assert_eq!(c("let s = \"a\\\nb\"; // yes\n"), v(&[(2, "// yes")]));
     }
 }
