@@ -447,4 +447,11 @@ mod tests {
         assert!(!p.is_entry_point("test"));
         assert_eq!(p.max_listed_sites(), 8);
     }
+
+    #[test]
+    fn a_lone_path_prefix_or_external_root_that_is_called_is_still_that_name() {
+        assert_eq!(r("self()"), some("self"));
+        assert_eq!(r("crate()"), some("crate"));
+        assert_eq!(r("std()"), some("std"));
+    }
 }

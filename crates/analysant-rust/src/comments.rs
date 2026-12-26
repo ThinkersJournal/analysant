@@ -234,4 +234,18 @@ mod tests {
         // An escape that never closes ends at the end of the text.
         assert_eq!(c("'\\x"), v(&[]));
     }
+
+    #[test]
+    fn a_raw_byte_string_hides_comment_markers_and_so_does_a_raw_string_after_code() {
+        assert_eq!(c("let s = br\"a // b\"; // yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let s = br#\"a \"// b\"#; // yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let s = r\"// no\"; // yes\n"), v(&[(1, "// yes")]));
+    }
+
+    #[test]
+    fn a_character_literal_with_an_escape_is_skipped_to_its_closing_quote() {
+        assert_eq!(c("f('\\n','\"'); // yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let q = '\\'';// yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let q = '\\\"'; // yes\n"), v(&[(1, "// yes")]));
+    }
 }
