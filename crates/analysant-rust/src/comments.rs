@@ -248,4 +248,12 @@ mod tests {
         assert_eq!(c("let q = '\\'';// yes\n"), v(&[(1, "// yes")]));
         assert_eq!(c("let q = '\\\"'; // yes\n"), v(&[(1, "// yes")]));
     }
+
+    #[test]
+    fn an_escaped_quote_at_the_start_of_a_string_does_not_end_it() {
+        // The backslash is the first character after the opening quote; stepping back instead of
+        // forward would underflow here.
+        assert_eq!(c("\"\\\" // no\"; // yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let s = \"a\\\" // no\"; // yes\n"), v(&[(1, "// yes")]));
+    }
 }
