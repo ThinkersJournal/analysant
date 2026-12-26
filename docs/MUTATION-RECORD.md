@@ -178,5 +178,14 @@ Triage by function, read from the log (the counts add to 204). **Reachability:**
 
 The hand-break harness (13 breaks: each anchor must occur exactly once, the break is applied, the named test is run, the file is restored) is **not in this repository**. It is a private script kept at `C:/Projects/.lane-state/analysant-breaks2.py` on the maintainer's machine, so these rows cannot be rerun from the repo alone until it is moved here.
 
+### Run 9, analysant-rust rerun with the new tests (committed 5938fed, `--list` = 385)
+
+`cargo mutants -p analysant-rust -j 1`: **385 mutants, 307 caught, 21 missed, 28 unviable, 29 timeouts** (adds up to 385; 52 min). Before (run 8, main 1678d9f): 139 caught, 204 missed, 27 unviable, 15 timeouts. **Baseline** (`outcomes.json`): build 26.9 s, unmutated tests 6.69 s (run 8: 1.32 s, the machine was busier now); the timeouts ran about 34 s each.
+
+The 21 misses: `comments.rs` 12 (`comment_lines` line 49 three comparisons, `skip_string` 65 `+=`, `is_raw_start` 79 and 84, `skip_char_or_lifetime` 122 to 127 six), `index.rs` 4 (`CodeIndex::pack` returning a default pack, which is equivalent: `Default` is `RustPack::new()`; the `TraitItem::Const` and `TraitItem::Type` arms deleted; `Walker::uses` `==`), `pack.rs` 3 (`code_reference` two `>` to `>=`, `extract -> vec![]`, which is equivalent: the original already returns `Vec::new()`), `relate.rs` 1 (`relate_words` `<` to `<=` at 120:66). **None of these has a test yet; the two equivalent ones are `CodeIndex::pack` and `extract` (reasoned, not proven).**
+
+The 29 timeouts are all in `comments.rs` (index and loop-step arithmetic in `comment_lines`, `skip_string`, `is_raw_start`, `skip_raw`, `skip_char_or_lifetime`, and `skip_*` bodies replaced by 0 or 1, which never advance the scanner). That reading is reasoned, not proven: they stay unconfirmed, not counted as caught, until a longer-limit rerun, because the unmutated baseline did finish (6.69 s).
+
+
 ## Next
 The other ten crates, one per run, each on a committed SHA with a `--list` count above 0 as the control: epistemic, temporal, logical, deontic, discourse, ontological, structural, rust, analysant, and analysant-core outside the files already done. The `alias.rs:90:27` hang needs a longer-limit rerun to be confirmed.
