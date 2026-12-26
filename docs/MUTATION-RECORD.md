@@ -187,5 +187,12 @@ The 21 misses: `comments.rs` 12 (`comment_lines` line 49 three comparisons, `ski
 The 29 timeouts are all in `comments.rs` (index and loop-step arithmetic in `comment_lines`, `skip_string`, `is_raw_start`, `skip_raw`, `skip_char_or_lifetime`, and `skip_*` bodies replaced by 0 or 1, which never advance the scanner). That reading is reasoned, not proven: they stay unconfirmed, not counted as caught, until a longer-limit rerun, because the unmutated baseline did finish (6.69 s).
 
 
+### Run 9 follow-up: tests for the rust misses (branch head ad7abb8, later commits may change counts)
+
+Three tests (`a_raw_byte_string_hides_comment_markers_and_so_does_a_raw_string_after_code`, `a_character_literal_with_an_escape_is_skipped_to_its_closing_quote`, `a_lone_path_prefix_or_external_root_that_is_called_is_still_that_name`) pass with the rest of the crate (lib 17 passed, 0 failed). Hand breaks of the matching mutants (11, each anchor once, file restored): **11 of 11 failed their named test**: `comments.rs` 49:35, 49:50, 79:22, 84:11, 122:16, 124:17, 124:35, 125:15, 127:18 and `pack.rs` 197, 206. That is a hand break, not a mutation count: no mutant is counted as caught until the rerun below.
+
+Not tested, with the reason: `CodeIndex::pack`, `extract -> vec![]`, `comments.rs:49:42` (`&&` to `||`: whenever `is_raw_start` is true the first half is implied) and `relate.rs:120` (`<` to `<=`: `by_name` keys are unique, so a tie cannot occur) are equivalent, **reasoned, not proven**; `index.rs:413` and `:414` (the trait `const` and `type` arms) are equivalent because the trait branch clears `header.items` before it counts uses (read in the code), reasoned, not proven; `index.rs:495` (`==` to `!=`) is reasoned equivalent through the `enclosing` filter in `relate.rs`, not proven. `comments.rs:65:23` (`+=` to `-=` in `skip_string`) is **open**: no test seen failing it.
+
+
 ## Next
 The other ten crates, one per run, each on a committed SHA with a `--list` count above 0 as the control: epistemic, temporal, logical, deontic, discourse, ontological, structural, rust, analysant, and analysant-core outside the files already done. The `alias.rs:90:27` hang needs a longer-limit rerun to be confirmed.
