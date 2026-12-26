@@ -2,6 +2,10 @@
 
 Entries are assembled from `changelog.d/` fragments (one per PR) at release time.
 
+## 0.4.8 - 2026-12-26 (allocated by pm-assist; tests and docs, not breaking)
+
+- A test for the reference arm of the code index's type naming, and the mutation record for the rust hand breaks.
+
 ## 0.4.7 - 2026-12-25 (allocated by pm-assist; additive, not breaking)
 
 - `[contradiction] enabled = false` in `.analysant/project.toml` switches the contradiction lens off (it still runs by default); tests for the logical and Rust crates with the run-8 mutation records.
