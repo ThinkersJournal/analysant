@@ -1,0 +1,25 @@
+# analysant-lexicon v1 | pack: en | plain present-tense verbs; an item opening with an article, a subject and one of them states a fact
+stores
+holds
+keeps
+returns
+contains
+provides
+uses
+runs
+reads
+writes
+sends
+receives
+handles
+manages
+maps
+wraps
+lists
+tracks
+emits
+loads
+saves
+caches
+exposes
+owns

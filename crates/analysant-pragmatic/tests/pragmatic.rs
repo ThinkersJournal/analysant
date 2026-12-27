@@ -58,7 +58,7 @@ fn the_lens_is_named_pragmatic_and_both_rule_groups_default_on() {
 
 // ---- construction and the missing-data error ---------------------------------------------------
 
-const REQUIRED: [&str; 21] = [
+const REQUIRED: [&str; 22] = [
     "status-markers",
     "outcome-markers",
     "imperatives",
@@ -73,6 +73,7 @@ const REQUIRED: [&str; 21] = [
     "directive-prefixes",
     "description-openers",
     "copulas",
+    "description-verbs",
     "quantifier-openers",
     "temporal-tails",
     "rule-openers",
@@ -141,9 +142,9 @@ fn a_pack_with_nothing_reports_every_missing_lexicon_and_the_window() {
         set: LexiconSet::default(),
     };
     let err = PragmaticLens::new(&empty, Config::default()).err().unwrap();
-    assert_eq!(err.0.len(), 22, "21 lexicons and the window: {:?}", err.0);
+    assert_eq!(err.0.len(), 23, "22 lexicons and the window: {:?}", err.0);
     assert_eq!(err.0[0], "status-markers");
-    assert_eq!(err.0[21], "param copula_window");
+    assert_eq!(err.0[22], "param copula_window");
 }
 
 #[test]
@@ -332,6 +333,26 @@ fn an_article_then_a_copula_within_the_window_is_a_description() {
         rule(item("The one two three four five six seven eight is late")),
         "copula opening"
     );
+}
+
+#[test]
+fn an_article_a_subject_and_a_plain_verb_state_a_fact() {
+    assert_eq!(
+        rule(item("The scheduler stores jobs in memory.")),
+        "states a fact"
+    );
+    assert_eq!(rule(item("Each worker reads its queue")), "states a fact");
+    // A modal or an imperative still makes a directive: those rules run first.
+    assert_eq!(rule(item("The scheduler must store jobs")), "modal");
+    // No article opener: a bare item stays directed.
+    let (k, _, _) = item("Scheduler stores jobs in memory");
+    assert_eq!(k, Kind::Directive);
+    // The verb right after the opener is not a subject-then-verb.
+    let (k, _, _) = item("The stores jobs");
+    assert_eq!(k, Kind::Directive);
+    // The verb must fall within the window (8 words).
+    let (k, _, _) = item("The one two three four five six seven stores jobs");
+    assert_eq!(k, Kind::Directive);
 }
 
 #[test]

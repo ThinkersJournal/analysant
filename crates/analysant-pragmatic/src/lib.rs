@@ -36,6 +36,7 @@ const REQUIRED_LEXICONS: &[&str] = &[
     "directive-prefixes",
     "description-openers",
     "copulas",
+    "description-verbs",
     "quantifier-openers",
     "temporal-tails",
     "rule-openers",
@@ -303,8 +304,28 @@ impl<'a> PragmaticLens<'a> {
         if is_definition_head(text) {
             return Some(Verdict::new(Role::Description, "definition head"));
         }
-        self.is_copula_opening(&lower)
-            .then(|| Verdict::new(Role::Description, "copula opening"))
+        if self.is_copula_opening(&lower) {
+            return Some(Verdict::new(Role::Description, "copula opening"));
+        }
+        self.is_fact_opening(&lower)
+            .then(|| Verdict::new(Role::Description, "states a fact"))
+    }
+
+    /// Opens with an article, demonstrative or quantifier, then a subject, and a plain present-tense
+    /// verb from the lexicon follows within the first few words ("The scheduler stores jobs").
+    fn is_fact_opening(&self, lower: &str) -> bool {
+        if !self
+            .list("description-openers")
+            .iter()
+            .any(|o| lower.starts_with(&format!("{o} ")))
+        {
+            return false;
+        }
+        lower
+            .split_whitespace()
+            .skip(2)
+            .take(self.copula_window.saturating_sub(2))
+            .any(|w| self.in_list("description-verbs", w))
     }
 
     fn is_descriptive_section(&self, section: &str) -> bool {
