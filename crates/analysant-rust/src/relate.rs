@@ -107,7 +107,10 @@ impl CodeIndex {
     pub fn relate_words(&self, words: &[String]) -> Verdict {
         let wanted = words.join(" ");
         let mut best: Option<Verdict> = None;
-        for name in self.by_name.keys() {
+        // In name order, so which of several equal candidates is met first never depends on the map.
+        let mut names: Vec<&String> = self.by_name.keys().collect();
+        names.sort();
+        for name in names {
             if split_ident_words(name).join(" ") == wanted {
                 let v = self.relate(name);
                 let rank = |r: Relation| match r {
