@@ -1,0 +1,2 @@
+### Changed
+- A list item that opens with an article, a subject and a plain present-tense verb ("The scheduler stores jobs in memory.") is now classed as a description, not a directive (new lexicon `description-verbs`, rule "states a fact"). Two items in the recorded v6 and v7 runs are now classed as set-aside descriptions, `04-optimization.md:333` and `2026-11-02-nvidia-licence-read.md:198`; the recorded run files are unchanged and the gate applies exactly these two moves.

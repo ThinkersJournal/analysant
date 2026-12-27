@@ -35,6 +35,7 @@ const TEMPORAL_PREPOSITIONS: &str = include_str!("../data/en/temporal-prepositio
 const DIRECTIVE_PREFIXES: &str = include_str!("../data/en/directive-prefixes.txt");
 const DESCRIPTION_OPENERS: &str = include_str!("../data/en/description-openers.txt");
 const COPULAS: &str = include_str!("../data/en/copulas.txt");
+const DESCRIPTION_VERBS: &str = include_str!("../data/en/description-verbs.txt");
 const QUANTIFIER_OPENERS: &str = include_str!("../data/en/quantifier-openers.txt");
 const TEMPORAL_TAILS: &str = include_str!("../data/en/temporal-tails.txt");
 const RULE_OPENERS: &str = include_str!("../data/en/rule-openers.txt");
@@ -130,6 +131,7 @@ impl English {
         lexicons.add_lexicon("directive-prefixes", DIRECTIVE_PREFIXES);
         lexicons.add_lexicon("description-openers", DESCRIPTION_OPENERS);
         lexicons.add_lexicon("copulas", COPULAS);
+        lexicons.add_lexicon("description-verbs", DESCRIPTION_VERBS);
         lexicons.add_lexicon("quantifier-openers", QUANTIFIER_OPENERS);
         lexicons.add_lexicon("temporal-tails", TEMPORAL_TAILS);
         lexicons.add_lexicon("rule-openers", RULE_OPENERS);

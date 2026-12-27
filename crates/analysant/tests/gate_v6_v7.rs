@@ -92,7 +92,41 @@ fn compare(what: &str, want: &[String], ours: &[String]) {
     }
 }
 
-/// The findings and set-aside lists against `want`'s, and the totals against its header.
+/// An item the recorded run lists as a finding and the plain-verb rule now classes as a set-aside
+/// description (an article, a subject and a plain verb state a fact). The recorded run files are
+/// unchanged; the test applies exactly these moves to them.
+struct Moved {
+    /// `file:line` of the item, as the run file prints it.
+    id: &'static str,
+    /// Its category (0 directive, 1 named, 2 identifier).
+    cat: usize,
+    /// The start of its text, which tells it from another claim on the same line.
+    text: &'static str,
+    /// In v7 the item sits in an owned note (so it moves from owned, not from the findings).
+    owned_in_v7: bool,
+}
+
+/// Both are list items (directives), moved from finding to set-aside (Directive / Description) in v6 and in v7.
+/// The second ends after "and" because the extraction cuts it there; that cut is separate from its class.
+const MOVED: [Moved; 2] = [
+    Moved {
+        id: "04-optimization.md:333",
+        cat: 0,
+        text: "The optimizer tracks",
+        owned_in_v7: false,
+    },
+    Moved {
+        id: "2026-11-02-nvidia-licence-read.md:198",
+        cat: 0,
+        text: "The backend descriptor list contains",
+        owned_in_v7: true,
+    },
+];
+
+/// The findings and set-aside lists against `want`'s with `MOVED` applied, and the totals against its
+/// header. `absent`, `per_cat` and `aside` are the recorded run's numbers; `aside_at` is where each moved
+/// item sits in our set-aside list.
+#[allow(clippy::too_many_arguments)]
 fn check_absent<'a>(
     st: &'a Stage,
     want: &str,
@@ -100,6 +134,7 @@ fn check_absent<'a>(
     absent: usize,
     per_cat: [usize; 3],
     aside: usize,
+    aside_at: [usize; 2],
 ) -> analysant::OwnedPartition<'a> {
     let p = partition_owned(&st.corpus, &st.run, owners);
     assert!(
@@ -111,15 +146,22 @@ fn check_absent<'a>(
     );
     assert_eq!(st.run.mentioned(), 2044);
     assert_eq!(st.run.withheld(), 0);
-    assert_eq!(p.findings.len(), absent);
-    assert_eq!(p.set_aside.len(), aside);
+    // Items that move out of an owned note (v7 only) leave the owned list, not the findings.
+    let from_findings = |m: &&Moved| owners.is_empty() || !m.owned_in_v7;
+    let n_find = MOVED.iter().filter(from_findings).count();
+    assert_eq!(p.findings.len(), absent - n_find);
+    assert_eq!(p.set_aside.len(), aside + MOVED.len());
     assert!(want.contains(&format!("set aside by the pragmatic lens: {aside} (")));
     let claims: Vec<_> = st.corpus.claims().collect();
     let mut by_cat = [0usize; 3];
     for (i, _) in &p.findings {
         by_cat[cat(&claims[*i].1.form)] += 1;
     }
-    assert_eq!(by_cat, per_cat);
+    let mut want_cat = per_cat;
+    for m in MOVED.iter().filter(from_findings) {
+        want_cat[m.cat] -= 1;
+    }
+    assert_eq!(by_cat, want_cat);
     for (c, heading) in [
         "ABSENT DIRECTIVES",
         "ABSENT NAMED CAPABILITIES",
@@ -134,18 +176,43 @@ fn check_absent<'a>(
             .filter(|(i, _)| cat(&claims[*i].1.form) == c)
             .map(|(i, _)| finding_line(&st.corpus, *i))
             .collect();
-        compare(heading, &section(want, heading), &ours);
+        let recorded: Vec<String> = section(want, heading)
+            .into_iter()
+            .filter(|l| {
+                !MOVED
+                    .iter()
+                    .filter(from_findings)
+                    .any(|m| m.cat == c && l.contains(m.id) && l.contains(m.text))
+            })
+            .collect();
+        compare(heading, &recorded, &ours);
     }
     let ours: Vec<String> = p
         .set_aside
         .iter()
         .map(|(i, _)| set_aside_line(&st.corpus, *i))
         .collect();
-    compare(
-        "set aside",
-        &section(want, "SET ASIDE BY THE PRAGMATIC LENS"),
-        &ours,
-    );
+    let mut recorded = section(want, "SET ASIDE BY THE PRAGMATIC LENS");
+    for (m, at) in MOVED.iter().zip(aside_at) {
+        // `  id  [section] text` as a finding -> `  id  [Directive / Description] [section] text` set aside.
+        let heading = if from_findings(&m) {
+            "ABSENT DIRECTIVES"
+        } else {
+            "OWNED BY A ROADMAP ROW"
+        };
+        let line = section(want, heading)
+            .into_iter()
+            .find(|l| l.contains(m.id) && l.contains(m.text))
+            .unwrap_or_else(|| panic!("{} is not in the recorded {heading}", m.id));
+        let (id, rest) = line.trim_start().split_once("  ").expect("id and text");
+        // An owned line carries `[row N] `, which a set-aside line does not.
+        let rest = match rest.strip_prefix("[row ") {
+            Some(r) => r.split_once("] ").expect("row end").1,
+            None => rest,
+        };
+        recorded.insert(at, format!("  {id}  [Directive / Description] {rest}"));
+    }
+    compare("set aside", &recorded, &ours);
     p
 }
 
@@ -156,7 +223,15 @@ fn reproduces_run_v6_the_wide_corpus_without_genre_handling() {
     assert!(want.contains("claims extracted: 3657 ("));
     assert_eq!(st.corpus.claims().count(), 3657);
     // No ownership: every reportable absence is a finding.
-    let p = check_absent(&st, &want, &HashMap::new(), 1164, [290, 324, 550], 449);
+    let p = check_absent(
+        &st,
+        &want,
+        &HashMap::new(),
+        1164,
+        [290, 324, 550],
+        449,
+        [136, 405],
+    );
     assert!(p.owned.is_empty());
 }
 
@@ -165,17 +240,18 @@ fn reproduces_run_v7_outcome_filter_and_ownership() {
     let st = stage(true);
     let owners = owner_map(&st);
     let want = run_file("fuel-2026-11-16-v7.txt");
-    let p = check_absent(&st, &want, &owners, 688, [89, 224, 375], 476);
+    let p = check_absent(&st, &want, &owners, 688, [89, 224, 375], 476, [136, 432]);
+    // The recorded header; one directive (nvidia ...:198) is now set aside, so we own one fewer.
     assert!(
         want.contains("owned by a ROADMAP row: 449 (175 directives, 99 named, 175 identifiers)")
     );
-    assert_eq!(p.owned.len(), 449);
+    assert_eq!(p.owned.len(), 448);
     let claims: Vec<_> = st.corpus.claims().collect();
     let mut by_cat = [0usize; 3];
     for (i, _, _) in &p.owned {
         by_cat[cat(&claims[*i].1.form)] += 1;
     }
-    assert_eq!(by_cat, [175, 99, 175]);
+    assert_eq!(by_cat, [174, 99, 175]);
     let ours: Vec<String> = p
         .owned
         .iter()
@@ -186,7 +262,15 @@ fn reproduces_run_v7_outcome_filter_and_ownership() {
             format!("  {id}  [row {row}] {rest}")
         })
         .collect();
-    compare("owned", &section(&want, "OWNED BY A ROADMAP ROW"), &ours);
+    let recorded: Vec<String> = section(&want, "OWNED BY A ROADMAP ROW")
+        .into_iter()
+        .filter(|l| {
+            !MOVED
+                .iter()
+                .any(|m| m.owned_in_v7 && l.contains(m.id) && l.contains(m.text))
+        })
+        .collect();
+    compare("owned", &recorded, &ours);
 }
 
 #[test]
