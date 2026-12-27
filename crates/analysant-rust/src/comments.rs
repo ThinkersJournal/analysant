@@ -62,7 +62,13 @@ pub(crate) fn comment_lines(src: &str) -> Vec<(u32, String)> {
 fn skip_string(b: &[char], mut i: usize, line: &mut u32) -> usize {
     while i < b.len() {
         match b[i] {
-            '\\' => i += 2,
+            '\\' => {
+                // A backslash before a real newline (a string continuation) still ends a line.
+                if b.get(i + 1) == Some(&'\n') {
+                    *line += 1;
+                }
+                i += 2;
+            }
             '"' => return i + 1,
             '\n' => {
                 *line += 1;
@@ -233,5 +239,35 @@ mod tests {
         assert_eq!(c("let c = 'a'; let d = 'b'; // yes"), v(&[(1, "// yes")]));
         // An escape that never closes ends at the end of the text.
         assert_eq!(c("'\\x"), v(&[]));
+    }
+
+    #[test]
+    fn a_raw_byte_string_hides_comment_markers_and_so_does_a_raw_string_after_code() {
+        assert_eq!(c("let s = br\"a // b\"; // yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let s = br#\"a \"// b\"#; // yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let s = r\"// no\"; // yes\n"), v(&[(1, "// yes")]));
+    }
+
+    #[test]
+    fn a_character_literal_with_an_escape_is_skipped_to_its_closing_quote() {
+        assert_eq!(c("f('\\n','\"'); // yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let q = '\\'';// yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let q = '\\\"'; // yes\n"), v(&[(1, "// yes")]));
+    }
+
+    #[test]
+    fn an_escaped_quote_at_the_start_of_a_string_does_not_end_it() {
+        // The backslash is the first character after the opening quote; stepping back instead of
+        // forward would underflow here.
+        assert_eq!(c("\"\\\" // no\"; // yes\n"), v(&[(1, "// yes")]));
+        assert_eq!(c("let s = \"a\\\" // no\"; // yes\n"), v(&[(1, "// yes")]));
+    }
+
+    #[test]
+    fn a_backslash_newline_inside_a_string_still_counts_the_line() {
+        // Control: a plain newline inside a string is counted.
+        assert_eq!(c("let s = \"a\nb\"; // yes\n"), v(&[(2, "// yes")]));
+        // The same with a string continuation (a backslash, then a real newline).
+        assert_eq!(c("let s = \"a\\\nb\"; // yes\n"), v(&[(2, "// yes")]));
     }
 }

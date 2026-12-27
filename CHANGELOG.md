@@ -2,6 +2,10 @@
 
 Entries are assembled from `changelog.d/` fragments (one per PR) at release time.
 
+## 0.4.9 - 2026-12-27 (allocated by pm-assist; scanner fix, tests and docs, not breaking)
+
+- Comment line numbers after a backslash-newline inside a string are now counted; the relate_words name sort is a non-fix reorder with unchanged behaviour; tests and the mutation record.
+
 ## 0.4.8 - 2026-12-26 (allocated by pm-assist; tests and docs, not breaking)
 
 - A test for the reference arm of the code index's type naming, and the mutation record for the rust hand breaks.

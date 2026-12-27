@@ -161,6 +161,18 @@ fn identifiers_with_the_same_words_resolve_to_the_strongest_relation_then_the_fi
 }
 
 #[test]
+fn the_strongest_of_several_identifiers_with_the_same_words_wins_even_when_it_sorts_last() {
+    // Six spellings of `pick route` under `cfg(test)` that all sort before the real function, so
+    // a pick that keeps the first name met (in name order) returns one of them.
+    let words = ["pick".to_string(), "route".to_string()];
+    let src = "pub fn pick_route() {}\n#[cfg(test)]\nmod t {\n    pub struct PICK_ROUTE;\n    pub struct PickRoute;\n    pub struct Pick_route;\n    pub struct _pick_route;\n    pub struct pickRoute;\n    pub struct pick_Route;\n}\n";
+    let i = index(&[("a/src/lib.rs", src)]);
+    let v = i.relate_words(&words);
+    assert_eq!(v.query, "pick_route");
+    assert_eq!(v.relation, Relation::Implements);
+}
+
+#[test]
 fn a_method_of_an_impl_for_a_reference_is_qualified_by_the_referenced_type() {
     let i = index(&[(
         "a/src/lib.rs",
